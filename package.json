@@ -1,0 +1,13 @@
+{
+  "name": "firma-verkaufsberater",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Verkaufsberater für Möbelhandel – Verkauf, Lager, Verkaufsliste, Bestellliste, Rechnung, Auswertung",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

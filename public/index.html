@@ -1,0 +1,1640 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FIRMA Verkaufsberater</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: Showroom-Tablet — Kopfleiste mit Rollen-Tabs; Verkauf: Produktraster + fester Warenkorb; Lager: Bestandsliste; Admin: Auswertung, Benutzer, Optionen */
+:root{
+  --bg:#F3F4F1; --surface:#FFFFFF; --sunk:#E8EAE5; --line:#D6D9D2;
+  --fg:#1E2624; --muted:#5E6864; --accent:#2D5A50; --accent-fg:#FFFFFF; --accent-soft:#DCE8E3;
+  --ok:#2C7A4B; --ok-soft:#DDF0E3; --warn:#94560F; --warn-soft:#F6E8D4; --danger:#A33A2E; --danger-soft:#F6DEDA;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Figtree",-apple-system,"Segoe UI",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131817; --surface:#1C2321; --sunk:#252D2B; --line:#33403C;
+  --fg:#E9EEEB; --muted:#9DA8A3; --accent:#7FBFAE; --accent-fg:#0F1A17; --accent-soft:#23382F;
+  --ok:#74C995; --ok-soft:#1D3528; --warn:#E3A55C; --warn-soft:#3A2C17; --danger:#E58373; --danger-soft:#3D221E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131817; --surface:#1C2321; --sunk:#252D2B; --line:#33403C;
+  --fg:#E9EEEB; --muted:#9DA8A3; --accent:#7FBFAE; --accent-fg:#0F1A17; --accent-soft:#23382F;
+  --ok:#74C995; --ok-soft:#1D3528; --warn:#E3A55C; --warn-soft:#3A2C17; --danger:#E58373; --danger-soft:#3D221E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+
+.wrap{max-width:1500px;margin:0 auto;padding-inline:20px;padding-block:14px 40px;display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:1.5rem;letter-spacing:-.02em;margin:0}
+.brand small{display:block;font-family:var(--body);font-weight:600;font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:12px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:none;font-weight:600;color:var(--muted)}
+.tab[aria-current="page"]{background:var(--fg);color:var(--bg)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+.who b{color:var(--fg)}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:.88rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.muted{color:var(--muted)}
+
+/* Status */
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:600;line-height:1.3}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.st.ok{background:var(--ok-soft);color:var(--ok)}
+.st.part{background:var(--warn-soft);color:var(--warn)}
+.st.part::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%);border:1.5px solid currentColor;width:9px;height:9px}
+.st.no{background:var(--warn-soft);color:var(--warn)}
+.st.no::before{background:transparent;border:1.5px solid currentColor}
+
+/* Login */
+.login{min-height:calc(100vh - 40px);display:grid;place-items:center;padding-inline:16px}
+.loginbox{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.loginbox h1{font-family:var(--display);font-size:2rem;margin:0;line-height:1.05}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.role{min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.role small{font-weight:500;color:var(--muted);font-size:.75rem}
+.role[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.err{color:var(--danger);font-weight:600;font-size:.9rem;margin:0}
+
+/* Verkauf */
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:20px;align-items:start}
+.shop main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* Kategorien umbrechen statt seitlich scrollen – sonst sind hintere Kategorien unsichtbar */
+.cats{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%;min-width:0}
+.cat{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--muted)}
+.cat[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.search{flex:0 1 320px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 18px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:0;overflow:hidden;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.pic{background:var(--sunk);aspect-ratio:10/7;display:grid;place-items:center;max-width:100%;overflow:hidden}
+.pic svg,.pic img{width:100%;height:100%;object-fit:cover}
+.card .info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+/* Lagerstatus als durchgehende Leiste ganz unten – auf allen Karten gleich hoch */
+.card .cardst{margin-top:auto;width:100%;border-radius:0;justify-content:center;padding:9px 12px;border-top:1px solid var(--line);font-size:.85rem}
+.card h3{margin:0;font-family:var(--display);font-weight:500;font-size:1.12rem;line-height:1.2}
+.card .price{font-weight:600}
+.dots{display:flex;gap:5px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.empty{padding:36px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+aside.cart{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.cart h2{font-family:var(--display);font-weight:700;font-size:1.3rem;margin:0;display:flex;justify-content:space-between;align-items:baseline}
+.cart h2 span{font-family:var(--body);font-size:.85rem;color:var(--muted);font-weight:500}
+.line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.line .th{width:64px;height:48px;border-radius:8px;background:var(--sunk);overflow:hidden}
+.line .th svg,.line .th img{width:100%;height:100%;object-fit:cover}
+.line .nm{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.line .meta{font-size:.82rem;color:var(--muted)}
+.line .ctrl{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.line .avail{grid-column:1/-1}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+.qty button{width:40px;height:40px;border:0;background:none;font-size:1.2rem}
+.qty span{min-width:24px;text-align:center;font-weight:600}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;color:var(--muted)}
+.mini input{width:62px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;text-align:right}
+.rm{margin-left:auto;border:0;background:none;color:var(--danger);font-weight:600;min-height:40px}
+.was{text-decoration:line-through;color:var(--muted);font-weight:400;font-size:.85rem}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+legend{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted);margin-bottom:8px;padding:0}
+.row{display:flex;gap:8px;align-items:center}
+.row > label{flex:1;font-size:.92rem}
+.field{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;min-width:0}
+.row .field{width:110px;text-align:right}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{min-width:44px;min-height:44px;border:0;background:var(--bg);font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg.lang button{min-width:40px;min-height:36px;padding:0 8px;font-size:.8rem;letter-spacing:.04em}
+.wide{width:100%}
+.totals{background:var(--sunk);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.totals div{display:flex;justify-content:space-between;gap:10px}
+.totals .minus{color:var(--ok)}
+.totals .big{font-family:var(--display);font-weight:700;font-size:1.5rem;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.totals .sub{font-size:.85rem;color:var(--muted)}
+.totals .rest{font-weight:700;font-size:1.1rem;color:var(--warn)}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+@media (min-width:900px){.fab{display:none}}
+
+/* Dialog */
+.overlay{position:fixed;inset:0;background:rgb(10 15 14 / .55);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:20px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+@media (min-width:700px){.overlay{align-items:center}}
+.sheet{background:var(--surface);border-radius:20px;width:min(980px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr}
+.sheet.one{grid-template-columns:1fr;max-width:660px}
+.sheet .stage{background:var(--sunk);display:flex;flex-direction:column;justify-content:center;padding:24px;gap:10px;min-width:0}
+.sheet .stage svg,.sheet .stage img{width:100%;max-height:420px;object-fit:contain;border-radius:12px}
+.sheet .panel{padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sheet h2{font-family:var(--display);font-weight:700;font-size:1.7rem;margin:0;line-height:1.1}
+.desc{color:var(--muted);margin:0}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;font-size:.78rem;color:var(--muted);width:68px}
+.sw i{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);box-shadow:inset 0 0 0 3px var(--surface)}
+.sw[aria-pressed="true"] i{border-color:var(--fg)}
+.sw[aria-pressed="true"]{color:var(--fg);font-weight:600}
+.sw .sk{font-size:.7rem;font-weight:700}
+.sw .sk.ok{color:var(--ok)} .sw .sk.no{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500;display:flex;align-items:center;gap:6px}
+.chip small{color:var(--muted);font-weight:500}
+.chip small.ck{font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px}
+.chip small.ck.ok{color:var(--ok);background:var(--ok-soft)}
+.chip small.ck.no{color:var(--warn);background:var(--warn-soft)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.chip[aria-pressed="true"]::before{content:"✓";color:var(--accent);font-weight:700}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:auto}
+.foot .sum{margin-right:auto;font-family:var(--display);font-weight:700;font-size:1.5rem}
+.close{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.3rem;z-index:1}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600}
+.form .hint,.hint{font-weight:400;color:var(--muted);font-size:.8rem}
+.form textarea{min-height:76px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.frow{display:flex;gap:10px;flex-wrap:wrap}
+.frow > label{flex:1 1 140px}
+.crow{display:grid;grid-template-columns:48px minmax(0,1fr) 96px 86px 40px;gap:6px;align-items:center}
+.crow input[type=color]{width:48px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px}
+.crow .x{border:0;background:none;color:var(--danger);font-size:1.2rem;min-height:44px}
+.chead{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+pre.offer{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;background:var(--sunk);padding:16px;border-radius:12px;margin:0;user-select:text;-webkit-user-select:text}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;z-index:30;max-width:calc(100% - 32px);text-align:center}
+
+/* Lager & Admin */
+.panelhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.panelhead h2{font-family:var(--display);font-size:1.8rem;margin:0;line-height:1.1;margin-right:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-family:var(--display);font-size:1.55rem;font-weight:700;line-height:1.15}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.kpi .eyebrow{margin-bottom:2px}
+.stock{display:flex;flex-direction:column;gap:10px}
+.sp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px}
+.sp .pic{border-radius:10px;width:96px}
+.sp h3{margin:0;font-family:var(--display);font-weight:500;font-size:1.15rem}
+.sp .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp .hd .acts{margin-left:auto;display:flex;gap:6px}
+.vr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.vr:first-of-type{border-top:0}
+.vr .cn{display:flex;align-items:center;gap:8px;flex:1 1 140px;min-width:0}
+.vr .cn i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);flex:none}
+.stk{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stk button{width:44px;height:44px;border:0;background:var(--bg);font-size:1.25rem;font-weight:600}
+.stk input{width:64px;height:44px;border:0;border-inline:1px solid var(--line);background:var(--surface);text-align:center;font-weight:700}
+.szs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;padding:0 0 10px 26px}
+.sz{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9rem;font-weight:600}
+.sz .stk button,.sz .stk input{height:38px}.sz .stk button{width:38px}.sz .stk input{width:52px}
+@media (max-width:560px){.szs{padding-left:0}.sp{grid-template-columns:1fr}.sp .pic{width:100%}}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters label{display:flex;flex-direction:column;gap:2px;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.box h3{margin:0;font-family:var(--display);font-weight:500;font-size:1.2rem}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.chart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;align-items:end;height:180px;border-bottom:1px solid var(--line);position:relative;padding-top:18px}
+.chart .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:.7rem;color:var(--muted)}
+.chart .gl span{position:absolute;top:-16px;left:0;background:var(--surface);padding-right:4px}
+.cb{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;border:0;background:none;padding:0 3px}
+.cb i{display:block;width:100%;max-width:34px;background:var(--accent);opacity:.45;border-radius:4px 4px 0 0;min-height:0}
+.cb.sel i{opacity:1}
+.cb .tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:.75rem;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;font-weight:600;z-index:2}
+.cb:hover .tip,.cb:focus-visible .tip{opacity:1}
+.cb .vl{position:absolute;font-size:.7rem;font-weight:700;color:var(--fg);transform:translateY(-16px)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:.72rem;color:var(--muted);text-align:center}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+.toggle{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:6px 0}
+.toggle b{display:block}
+.sw2{position:relative;width:56px;height:32px;flex:none}
+.sw2 input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw2 span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .15s;pointer-events:none}
+.sw2 span::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0 / .3);transition:transform .15s}
+.sw2 input:checked + span{background:var(--accent)}
+.sw2 input:checked + span::after{transform:translateX(24px)}
+.sw2 input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.urow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow b{flex:1 1 120px}
+.sl{display:flex;flex-direction:column;gap:10px}
+.grp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 2px 0;border-bottom:2px solid var(--line);padding-bottom:6px}
+.grp:first-child{padding-top:0}
+.cust{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.5}
+.cust .eyebrow{display:block;margin-bottom:2px}
+.lnote{flex:1 1 100%;min-height:38px;font-size:.85rem}
+.sptitle{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+.sptitle h3{margin:0}
+.sp:not(.open) .pic{width:72px}
+.sgrid td,.sgrid th{padding:4px 6px;white-space:nowrap}
+.sgrid .cn{display:flex;align-items:center;gap:8px}.sgrid .cn i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
+.ppin{width:84px;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;text-align:right;font-weight:600}
+.szpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:6px 12px}
+.szrow{display:grid;grid-template-columns:96px 80px 1fr;gap:6px;align-items:center;padding:4px 6px;border-radius:10px;border:1px solid var(--line)}
+.szrow.on{border-color:var(--accent);background:var(--accent-soft)}
+.szrow .field{min-height:38px;font-size:.85rem;width:100%}
+.szc{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-weight:600}
+.szc input{width:20px;height:20px}
+.sgi{width:52px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font-weight:600}
+.sgi.has{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.sgrid tr.tot td{border-top:2px solid var(--line);font-weight:700;color:var(--muted)}
+.sheet.one.inv{max-width:900px}
+.invframe{width:100%;height:min(70vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
+.otab td,.otab th{white-space:nowrap;font-size:.85rem;padding:7px 8px}
+.otab tr.storno td{background:var(--danger-soft);color:var(--danger);text-decoration:line-through}
+.otab tr.storno td:nth-child(12){text-decoration:none}
+tr.det > td{padding:0 0 14px;border-bottom:2px solid var(--line)}
+tr.det .sb{border:1px solid var(--line);border-radius:12px;text-align:left}
+.money small{font-size:.78rem}
+.grp b{font-family:var(--display);font-size:1.15rem;font-weight:700}
+.grp span{font-size:.85rem;color:var(--muted)}
+.sc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sc > button.sh{width:100%;border:0;background:none;text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.sh .t{font-weight:700;font-size:1.05rem}
+.sh .m{font-size:.85rem;color:var(--muted)}
+.sh .amt{text-align:right;font-family:var(--display);font-weight:700;font-size:1.2rem;grid-row:1;grid-column:2}
+.sh .chips2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sb{border-top:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.paybar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.paybar i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.money div{display:flex;flex-direction:column}
+.money span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.money b{font-size:1.1rem}
+.acts2{display:flex;gap:8px;flex-wrap:wrap}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px}
+.log li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);margin-top:5px}
+.log li::after{content:"";position:absolute;left:5px;top:18px;bottom:0;width:2px;background:var(--line)}
+.log li:last-child::after{display:none}
+.log li.pay::before{background:var(--ok);border-color:var(--ok)}
+.log .w{font-size:.8rem;color:var(--muted)}
+.log .w b{color:var(--fg)}
+.st.info{background:var(--accent-soft);color:var(--accent)}
+.st.done{background:var(--ok-soft);color:var(--ok)}
+.note{font-size:.85rem;color:var(--muted);background:var(--sunk);border-radius:10px;padding:10px 12px;margin:0}
+@media (max-width:899px){
+  .shop{grid-template-columns:1fr}
+  aside.cart{position:static;max-height:none}
+  .sheet{grid-template-columns:1fr}
+  .sheet .stage svg,.sheet .stage img{max-height:240px}
+  .tabs{margin-left:0;order:3;width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="app"><div class="login"><p class="muted">Wird geladen …</p></div></div>
+<div id="modal"></div>
+
+<script>
+/* ================= Illustrationen ================= */
+function shade(hex,amt){let c=String(hex||'#999').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16)||0;const cl=v=>Math.max(0,Math.min(255,v));const r=cl((n>>16)+amt),g=cl((n>>8&255)+amt),b=cl((n&255)+amt);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+const floor='<rect x="0" y="118" width="200" height="22" fill="#000" opacity=".06"/><ellipse cx="100" cy="122" rx="82" ry="5" fill="#000" opacity=".12"/>';
+const ART={
+ bed:c=>`${floor}<rect x="22" y="34" width="156" height="58" rx="8" fill="${c}"/><rect x="22" y="34" width="156" height="8" rx="4" fill="${shade(c,25)}"/><rect x="14" y="82" width="172" height="34" rx="6" fill="${shade(c,-18)}"/><rect x="18" y="72" width="164" height="16" rx="5" fill="#F7F7F4"/><rect x="34" y="60" width="56" height="18" rx="7" fill="#FFFFFF" stroke="#E2E2DC"/><rect x="110" y="60" width="56" height="18" rx="7" fill="#FFFFFF" stroke="#E2E2DC"/><rect x="104" y="74" width="78" height="16" rx="4" fill="${shade(c,40)}" opacity=".85"/><rect x="24" y="114" width="8" height="6" fill="#333"/><rect x="168" y="114" width="8" height="6" fill="#333"/>`,
+ mattress:c=>`${floor}<path d="M30 70 L60 48 L176 48 L150 70 Z" fill="${shade(c,18)}"/><path d="M30 70 L150 70 L150 108 L30 108 Z" fill="${c}"/><path d="M150 70 L176 48 L176 86 L150 108 Z" fill="${shade(c,-22)}"/><path d="M30 80 H150" stroke="${shade(c,-30)}" stroke-dasharray="3 3"/><path d="M30 98 H150" stroke="${shade(c,-30)}" stroke-dasharray="3 3"/>${[50,75,100,125].map(x=>`<circle cx="${x}" cy="89" r="2" fill="${shade(c,-35)}"/>`).join('')}`,
+ shelf:c=>`${floor}<rect x="52" y="14" width="96" height="104" fill="${shade(c,-20)}"/><rect x="56" y="18" width="88" height="96" fill="${shade(c,-45)}" opacity=".35"/>${[18,42,66,90,114].map(y=>`<rect x="52" y="${y-4}" width="96" height="5" fill="${c}"/>`).join('')}<rect x="52" y="14" width="5" height="104" fill="${c}"/><rect x="143" y="14" width="5" height="104" fill="${c}"/><rect x="62" y="22" width="7" height="16" fill="#B5674D"/><rect x="70" y="24" width="6" height="14" fill="#3E6A7A"/><rect x="77" y="20" width="8" height="18" fill="#D9B44A"/><circle cx="124" cy="56" r="8" fill="#6E8B5F"/><rect x="118" y="58" width="12" height="4" fill="#8A6A52"/><rect x="66" y="72" width="30" height="14" fill="#C9C1B4"/><rect x="104" y="98" width="6" height="12" fill="#3E6A7A"/><rect x="111" y="96" width="7" height="14" fill="#B5674D"/>`,
+ wardrobe:c=>`${floor}<rect x="34" y="12" width="132" height="106" rx="3" fill="${c}"/><rect x="34" y="12" width="132" height="5" fill="${shade(c,22)}"/><rect x="38" y="20" width="60" height="94" fill="${shade(c,-8)}"/><rect x="102" y="20" width="60" height="94" fill="${shade(c,8)}"/><rect x="92" y="58" width="2.5" height="18" rx="1" fill="${shade(c,-60)}"/><rect x="106" y="58" width="2.5" height="18" rx="1" fill="${shade(c,-60)}"/>`,
+ sofa:c=>`${floor}<rect x="34" y="44" width="132" height="40" rx="10" fill="${shade(c,-12)}"/><rect x="40" y="76" width="120" height="22" rx="6" fill="${c}"/><rect x="40" y="74" width="59" height="10" rx="5" fill="${shade(c,18)}"/><rect x="101" y="74" width="59" height="10" rx="5" fill="${shade(c,18)}"/><rect x="22" y="62" width="24" height="44" rx="8" fill="${shade(c,-4)}"/><rect x="154" y="62" width="24" height="44" rx="8" fill="${shade(c,-4)}"/><rect x="40" y="104" width="120" height="8" fill="${shade(c,-30)}"/><rect x="30" y="110" width="6" height="10" fill="#3B2E25"/><rect x="164" y="110" width="6" height="10" fill="#3B2E25"/>`,
+ table:c=>`${floor}<path d="M24 56 L44 42 L176 42 L156 56 Z" fill="${shade(c,15)}"/><rect x="24" y="56" width="132" height="7" fill="${shade(c,-15)}"/><path d="M156 56 L176 42 L176 49 L156 63 Z" fill="${shade(c,-30)}"/><rect x="32" y="63" width="7" height="56" fill="${shade(c,-20)}"/><rect x="142" y="63" width="7" height="56" fill="${shade(c,-25)}"/><rect x="164" y="49" width="6" height="58" fill="${shade(c,-40)}"/>`
+};
+function picture(p,hex){
+  if(p&&p.img) return `<img src="${p.img}" alt="${esc(p.name)}">`;
+  const f=ART[p?.art]||ART.shelf;
+  return `<svg viewBox="0 0 200 140" role="img" aria-label="${esc(p?.name||'Produkt')}">${f(hex||p?.colors?.[0]?.hex||'#999')}</svg>`;
+}
+
+/* ================= Sprache (Deutsch / Türkisch) =================
+ * t('Deutscher Text', {platzhalter}) liefert die Übersetzung; fehlt sie, bleibt der deutsche Text.
+ * „Text|kontext“ trennt gleiche deutsche Wörter mit unterschiedlicher Übersetzung.
+ * Gespeicherte Werte (Status, Zahlungsart, Kategorien …) bleiben deutsch und werden nur angezeigt übersetzt (tv). */
+let LANG=(()=>{try{return localStorage.getItem('mv2_lang')==='tr'?'tr':'de'}catch(e){return 'de'}})();
+const TR={
+ /* Allgemein & Kopfzeile */
+ 'Verkauf':'Satış','Verkäufe':'Satışlar','Lager':'Depo','Auswertung':'Raporlar','Benutzer':'Kullanıcılar','Optionen':'Ayarlar','Admin':'Yönetici','Lagerpanel':'Depo paneli',
+ 'Verkaufsberater':'Satış danışmanı','Angemeldet:':'Giriş yapan:','Abmelden':'Çıkış yap','Bereiche':'Bölümler','Sprache':'Dil',
+ 'Verbinde mit dem Server …':'Sunucuya bağlanılıyor …','Server nicht erreichbar':'Sunucuya ulaşılamıyor',
+ 'Bitte prüfen, ob der Server läuft (start.bat) und das Gerät im selben WLAN ist. Es wird automatisch erneut versucht …':'Lütfen sunucunun çalıştığını (start.bat) ve cihazın aynı Wi-Fi ağında olduğunu kontrol edin. Otomatik olarak tekrar denenecek …',
+ 'Server nicht erreichbar. Läuft der Server?':'Sunucuya ulaşılamıyor. Sunucu çalışıyor mu?','Server nicht erreichbar.':'Sunucuya ulaşılamıyor.',
+ 'Speichern fehlgeschlagen. Bitte nochmal versuchen.':'Kaydedilemedi. Lütfen tekrar deneyin.',
+ 'Ein Verkauf wird gerade bearbeitet.':'Şu anda bir satış düzenleniyor.','Zur Bearbeitung':'Düzenlemeye git',
+ 'Der bearbeitete Verkauf wurde storniert – Bearbeitung beendet.':'Düzenlenen satış iptal edildi – düzenleme sonlandırıldı.',
+ 'Schließen':'Kapat','Abbrechen':'Vazgeç','Speichern':'Kaydet','Zurück':'Geri','Fertig':'Tamam','Löschen':'Sil','Bearbeiten':'Düzenle','Entfernen':'Kaldır',
+ 'Weniger':'Azalt','Mehr':'Artır','Sicher?':'Emin misiniz?','Gespeichert':'Kaydedildi','Text kopieren':'Metni kopyala','Kopiert':'Kopyalandı',
+ 'Text markiert – jetzt kopieren':'Metin seçildi – şimdi kopyalayın','Alle':'Tümü','—':'—',
+ /* Login */
+ 'Anmelden':'Giriş yap','Rolle':'Rol','Beratung & Kassa':'Danışmanlık ve kasa','Bestände':'Stoklar','Alles':'Her şey','Verkäufer':'Satıcı',
+ 'Noch kein Verkäufer angelegt. Bitte als Admin anmelden und unter „Benutzer“ anlegen.':'Henüz satıcı eklenmedi. Lütfen yönetici olarak giriş yapıp „Kullanıcılar“ bölümünden ekleyin.',
+ 'PIN':'PIN','Passwort':'Şifre',
+ /* Verkauf / Shop */
+ 'Kategorien':'Kategoriler','Produkt suchen …':'Ürün ara …','Produkt suchen':'Ürün ara','ab {p}':'{p} başlayan fiyatlarla','{n} auf Lager':'Stokta {n} adet','Lagernd':'Stokta',
+ 'Bestellware · ca. {lead}':'Sipariş ürünü · yakl. {lead}','Keine Produkte gefunden.':'Ürün bulunamadı.',
+ 'Noch keine Produkte. Im Lagerpanel lassen sich Produkte anlegen.':'Henüz ürün yok. Ürünler depo panelinden eklenebilir.',
+ 'Warenkorb':'Sepet','Verkauf bearbeiten':'Satışı düzenle','{n} Artikel':'{n} ürün',
+ 'Bearbeitung: Verkauf vom {d} · {s}. Produkte hinzufügen, Mengen, Rabatte und Anzahlung ändern – dann „Änderungen speichern“.':'Düzenleme: {d} tarihli satış · {s}. Ürün ekleyin, adet, indirim ve kaporayı değiştirin – ardından „Değişiklikleri kaydet“.',
+ 'Kundenname / Telefon':'Müşteri adı / telefon','Kunde':'Müşteri','{p} / Stk.':'{p} / adet','Rabatt':'İndirim','Tippe auf ein Produkt, um es zu konfigurieren.':'Yapılandırmak için bir ürüne dokunun.',
+ 'Rabatt & Zusatzkosten':'İndirim ve ek masraflar','Gesamtrabatt':'Toplam indirim','Lieferung & Montage (€)':'Teslimat ve montaj (€)','Anzahlung':'Kapora','Zahlungsart':'Ödeme şekli',
+ 'Listenpreis':'Liste fiyatı','Artikelrabatte':'Ürün indirimleri','Zwischensumme':'Ara toplam','Lieferung & Montage':'Teslimat ve montaj','Gesamt':'Toplam','inkl. 20 % MwSt.':'%20 KDV dahil',
+ 'Anzahlung ({m})':'Kapora ({m})','Restbetrag':'Kalan tutar','Beleg-Vorschau':'Fiş önizlemesi','Änderungen speichern':'Değişiklikleri kaydet','Leeren':'Boşalt','Angebot':'Teklif','Verkauf abschließen':'Satışı tamamla',
+ 'Warenkorb ({n}) · {p}':'Sepet ({n}) · {p}',
+ /* Verfügbarkeit */
+ 'Lagerstand: {n}× · {lead}':'Stok: {n} adet · {lead}','Auf Lager · {lead}':'Stokta · {lead}',
+ 'Lagerstand: {n}× · {n} sofort, Rest ca. {lead}':'Stok: {n} adet · {n} hemen, kalanı yakl. {lead}','Teilweise lagernd · Rest ca. {lead}':'Kısmen stokta · kalanı yakl. {lead}',
+ '{n} sofort, Rest ca. {lead}':'{n} hemen, kalanı yakl. {lead}','Nicht auf Lager · Lieferzeit ca. {lead}':'Stokta yok · teslim süresi yakl. {lead}','ca. {lead}':'yakl. {lead}',
+ /* Konfigurator */
+ '{n}× lagernd':'stokta {n} adet','lagernd':'stokta','Bestellung':'Sipariş','Farbe · {c}':'Renk · {c}','Lagerstand bei {o} {v}':'Stok durumu: {o} {v}',
+ ' · Lagerstand in {c}':' · {c} rengindeki stok','Extras':'Ekstralar','In den Warenkorb':'Sepete ekle','{n} hinzugefügt':'{n} sepete eklendi',
+ /* Abschluss */
+ 'Bisher {a} → neu {b}. Der Lagerstand wird an die neuen Mengen angepasst; Zahlungen und Status bleiben erhalten.':'Önceki {a} → yeni {b}. Stok yeni adetlere göre güncellenir; ödemeler ve durum korunur.',
+ 'Der Verkauf wird gespeichert und lagernde Ware vom Lagerstand abgebucht.':'Satış kaydedilir ve stoktaki ürünler stoktan düşülür.',
+ 'Artikel':'Ürün','Lieferung':'Teslimat','Betrag':'Tutar','Keine Anzahlung erfasst':'Kapora alınmadı','Jetzt abschließen':'Şimdi tamamla','Speichert …':'Kaydediliyor …',
+ 'Verkauf gespeichert':'Satış kaydedildi','Verkauf geändert':'Satış değiştirildi','Verkauf abgeschlossen':'Satış tamamlandı',
+ 'Beleg zum Kopieren für Kunde, Mail oder WhatsApp.':'Müşteri, e-posta veya WhatsApp için kopyalanacak fiş.','Kundendaten bearbeiten':'Müşteri bilgilerini düzenle','+ Kundendaten hinzufügen':'+ Müşteri bilgisi ekle',
+ /* Beleg-Text */
+ 'AUFTRAG':'SİPARİŞ','ANGEBOT':'TEKLİF','{t} vom {d}':'{t} – {d}',' · Verkäufer: {s}':' · Satıcı: {s}','Kunde: ':'Müşteri: ','Extras: {x}':'Ekstralar: {x}','{p}/Stk.':'{p}/adet',
+ ', {d} % Rabatt':', %{d} indirim','Lieferzeit: {x}':'Teslim süresi: {x}','Zwischensumme: {p}':'Ara toplam: {p}','Gesamtrabatt{l}: − {p}':'Toplam indirim{l}: − {p}',
+ 'Lieferung & Montage: {p}':'Teslimat ve montaj: {p}','GESAMT: {p} (inkl. 20 % MwSt. {v})':'TOPLAM: {p} (%20 KDV dahil: {v})','Anzahlung ({m}): {p}':'Kapora ({m}): {p}','Restbetrag: {p}':'Kalan tutar: {p}','Tel. ':'Tel. ',
+ /* Lager */
+ 'Lagerbestand':'Stok durumu','Produkt oder Kategorie …':'Ürün veya kategori …','Lager durchsuchen':'Depoda ara','+ Produkt anlegen':'+ Ürün ekle','Produkte':'Ürünler',
+ '{n} Farbvarianten':'{n} renk seçeneği','Stück auf Lager':'Stoktaki adet','alle Varianten':'tüm seçenekler','Lagerwert':'Stok değeri','zum Grundpreis (VK)':'taban satış fiyatıyla','Nicht lagernd':'Stokta değil',
+ 'Varianten mit 0 Stück':'0 adet olan seçenekler','{c} · Lieferzeit {lead}':'{c} · teslim süresi {lead}','{n} Stück gesamt':'toplam {n} adet','Bestellware':'Sipariş ürünü','Bestand {x}':'Stok {x}',
+ 'Nichts gefunden.':'Hiçbir şey bulunamadı.','Noch keine Produkte. Mit „+ Produkt anlegen“ das erste Möbelstück erfassen.':'Henüz ürün yok. „+ Ürün ekle“ ile ilk mobilyayı ekleyin.',
+ /* Produktformular */
+ 'Produkt':'Ürün','Produkt bearbeiten':'Ürünü düzenle','Produkt anlegen':'Ürün ekle','Foto':'Fotoğraf','Optional. Ohne Foto wird eine Illustration in der gewählten Farbe gezeigt.':'İsteğe bağlı. Fotoğraf yoksa seçilen renkte bir çizim gösterilir.',
+ 'Vorschau':'Önizleme','Foto entfernen':'Fotoğrafı kaldır','Name':'Ad','z. B. Polsterbett Mila':'örn. Döşemeli yatak Mila','Kategorie':'Kategori','Betten':'Yataklar','Grundpreis €':'Taban fiyat €','Illustration':'Çizim',
+ 'Bett':'Yatak','Matratze':'Şilte','Regal':'Raf','Schrank':'Dolap','Sofa':'Kanepe','Tisch':'Masa','Beschreibung':'Açıklama','Lieferzeit, wenn nicht lagernd':'Stokta yoksa teslim süresi',
+ 'Farbe':'Renk','Aufpreis €':'Ek fiyat €','Bestand':'Stok','Farbton':'Renk tonu','Farbname':'Renk adı','Aufpreis':'Ek fiyat','Bestand je Größe im Lager eintragen':'Stoku depoda her ölçü için girin','Farbe entfernen':'Rengi kaldır','+ Farbe':'+ Renk',
+ 'Eigenschaften':'Özellikler','Eine Zeile pro Eigenschaft – Name: Wert = Aufpreis; Wert = Aufpreis':'Her özellik için bir satır – Ad: Değer = Ek fiyat; Değer = Ek fiyat',
+ 'Eine Zeile pro Eigenschaft – Name: Wert = Aufpreis; Wert = Aufpreis. Optional mit Artikelnummer: Wert = Aufpreis = Art.-Nr.':'Her özellik için bir satır – Ad: Değer = Ek fiyat; Değer = Ek fiyat. İsteğe bağlı ürün kodu ile: Değer = Ek fiyat = Ürün kodu',
+ 'Art.-Nr. {x}':'Ürün kodu {x}','Artikelnummer':'Ürün kodu','Babywiegen':'Bebek beşikleri','Hocker & Puffs':'Tabure ve puflar','Sessel & Liegen':'Koltuk ve şezlonglar',
+ 'Nachtkästchen':'Komodinler','Schlafzimmer':'Yatak odası','Esszimmer':'Yemek odası','Jugendzimmer':'Genç odası','Wie abgebildet':'Görseldeki gibi',
+ 'Größe / Ausführung':'Ölçü / Model','Rechnung / Beleg':'Fatura / fiş','Alle Stofffarben':'Tüm kumaş renkleri','Nur „Standard“ (Holzmöbel)':'Sadece „Standart“ (ahşap mobilya)','Größen':'Ölçüler',
+ 'Haken bei allen Größen, die es gibt. Preis je Größe eintragen – leer = Grundpreis. Der Lagerstand wird dann je Farbe und Größe geführt.':'Mevcut tüm ölçüleri işaretleyin. Her ölçünün fiyatını girin – boş = taban fiyat. Stok, renk ve ölçü bazında tutulur.',
+ 'Preis €':'Fiyat €','Art.-Nr.':'Ürün kodu','andere Größe, z. B. 200 × 220':'başka ölçü, örn. 200 × 220','+ Größe':'+ Ölçü','Weitere Eigenschaften':'Diğer özellikler','Bitte Maß wie 200 × 220 eingeben':'Lütfen 200 × 220 gibi bir ölçü girin','Grundpreis gespeichert: {p}':'Taban fiyat kaydedildi: {p}','Ungültiger Preis.':'Geçersiz fiyat.','Lagerstand aller Farben & Größen':'Tüm renk ve ölçülerin stok durumu','Summe':'Toplam','{n} Stück auf Lager':'Stokta {n} adet','nichts auf Lager':'stokta yok',
+ '{a} von {b} Varianten lagernd':'{b} seçenekten {a} stokta','Zuklappen':'Kapat','Farben & Größen':'Renkler ve ölçüler','Ist eine Anzahlung':'Kapora mı','Zahlungen':'Ödemeler','Bezahlt gesamt':'Toplam ödenen','Anzahlung gespeichert':'Kapora kaydedildi',
+ 'Häkchen setzen, wenn der Kunde eine Anzahlung leistet. Ohne Häkchen ist es eine normale Zahlung.':'Müşteri kapora ödüyorsa işaretleyin. İşaretsiz normal ödemedir.',
+ 'Anzahlung {p} ({m}) erfasst':'{p} kapora alındı ({m})','Archiv':'Arşiv','Archiviert':'Arşivlendi','Archivieren':'Arşivle','Aus dem Archiv holen':'Arşivden çıkar',
+ 'Erledigte archivieren ({n})':'Tamamlananları arşivle ({n})','Wirklich alle erledigten archivieren?':'Tüm tamamlananlar arşivlensin mi?','{n} Verkäufe archiviert':'{n} satış arşivlendi',
+ 'Verkauf archiviert':'Satış arşivlendi','Verkauf aus dem Archiv geholt':'Satış arşivden çıkarıldı',
+ 'Hier stehen gelieferte und vollständig bezahlte Verkäufe. In der Auswertung zählen sie weiterhin mit.':'Burada teslim edilmiş ve tamamen ödenmiş satışlar yer alır. Raporlarda sayılmaya devam ederler.',
+ 'Nur gelieferte und vollständig bezahlte Verkäufe können archiviert werden.':'Sadece teslim edilmiş ve tamamen ödenmiş satışlar arşivlenebilir.','Möbel':'Mobilya','Matratzen':'Yataklar',
+ 'Wird bei jedem Verkauf automatisch ergänzt. Stornierte Verkäufe kommen nicht in die Excel-Datei. Matratzen stehen dort auf einem eigenen Blatt.':'Her satışta otomatik eklenir. İptal edilen satışlar Excel dosyasına girmez. Yataklar ayrı bir sayfada yer alır.','Drucken / PDF':'Yazdır / PDF','Firma auf der Rechnung':'Faturadaki firma',
+ 'Telefonnummern':'Telefon numaraları','mehrere mit Komma trennen':'birden fazlaysa virgülle ayırın','Zahlungsziel (Tage)':'Vade (gün)',
+ 'Zahlungsart in den Positionen':'Kalemlerdeki ödeme şekli','Text unten (Eigentumsvorbehalt)':'Alt metin (mülkiyet saklı tutma)','Logo':'Logo',
+ 'Erscheint oben in der Mitte der Rechnung. Ohne Logo wird der Firmenname geschrieben.':'Faturanın üst ortasında görünür. Logo yoksa firma adı yazılır.',
+ 'Logo entfernen':'Logoyu kaldır','Logo gespeichert':'Logo kaydedildi','Logo muss ein Bild sein.':'Logo bir resim olmalı.','Bestellliste':'Sipariş listesi','Kunde, Modell, Farbe …':'Müşteri, model, renk …','Bestellliste durchsuchen':'Sipariş listesinde ara',
+ 'Stornierte ausblenden':'İptalleri gizle','Stornierte anzeigen':'İptalleri göster','Excel herunterladen':'Excel indir','STORNIERT':'İPTAL',
+ 'Wird bei jedem Verkauf automatisch ergänzt. Stornierte Verkäufe kommen nicht in die Excel-Datei.':'Her satışta otomatik eklenir. İptal edilen satışlar Excel dosyasına girmez.',
+ 'Noch keine Bestellungen. Sobald ein Verkauf abgeschlossen wird, erscheint er hier.':'Henüz sipariş yok. Bir satış tamamlandığında burada görünür.',
+ 'Notiz zur Position (z. B. ohne Gold-Details)':'Ürün notu (örn. gold detaylar olmayacak)','Notiz zur Position':'Ürün notu','Land':'Ülke',
+ 'Firma in der Bestellliste (Excel)':'Sipariş listesindeki firma (Excel)','z. B. „FIRMA“ – leer = Firmenname':'örn. „FIRMA“ – boş = firma adı','Einkaufspreis €':'Alış fiyatı €','nur für Admin sichtbar':'sadece yönetici görür','Rohertrag':'Brüt kâr',
+ 'Einkauf {e} · {n} von {a} Positionen':'Alış {e} · {a} kalemden {n}',
+ 'Lagerstand getrennt nach':'Stok ayrımı','Nicht getrennt (nur je Farbe)':'Ayrım yok (sadece renge göre)',
+ 'Bestand wird je Farbe und {o} geführt – Stückzahlen im Lager bei jeder Größe eintragen. Die Spalte „Bestand“ oben zeigt die Summe.':'Stok, renk ve {o} bazında tutulur – adetleri depoda her ölçü için girin. Yukarıdaki „Stok“ sütunu toplamı gösterir.',
+ 'Nach dem Speichern wird der Bestand je {o} geführt. Der bisherige Bestand landet bei der Grundgröße (ohne Aufpreis) und kann im Lager verteilt werden.':'Kaydettikten sonra stok {o} bazında tutulur. Mevcut stok taban ölçüye (ek fiyatsız) aktarılır ve depoda dağıtılabilir.',
+ 'Z. B. „Liegefläche“ wählen, um zu sehen, wie viele Betten in 140, 160, 180 … lagernd sind.':'Örn. „Liegefläche“ seçin; böylece 140, 160, 180 … ölçülerinde kaç yatağın stokta olduğunu görürsünüz.',
+ 'Extra = Aufpreis, getrennt mit Strichpunkt':'Ekstra = Ek fiyat, noktalı virgülle ayrılır','Produkt angelegt':'Ürün eklendi','Produkt gespeichert':'Ürün kaydedildi','Produkt löschen':'Ürünü sil',
+ '„{n}“ löschen?':'„{n}“ silinsin mi?','Das Produkt und sein Lagerstand ({n} Stück) werden entfernt. Bereits abgeschlossene Verkäufe bleiben erhalten.':'Ürün ve stoku ({n} adet) silinir. Tamamlanmış satışlar korunur.','Produkt gelöscht':'Ürün silindi',
+ /* Auswertung */
+ 'Jahr {y}':'{y} yılı','Jahr':'Yıl','Monat':'Ay','Ganzes Jahr':'Tüm yıl','Umsatz · {p}':'Ciro · {p}','brutto, davon MwSt. {v}':'brüt, KDV {v}','Ø {p} pro Verkauf':'Satış başına ort. {p}',
+ 'Rabatte gesamt':'Toplam indirimler','{p} % vom Listenpreis':'liste fiyatının %{p} kadarı','Bezahlt':'Ödenen','offen: {p}':'kalan: {p}','Umsatz pro Monat {y}':'{y} aylık ciro','Monatsumsatz {y}':'{y} aylık ciro',
+ 'Balken antippen, um den Monat zu filtern.':'Ayı filtrelemek için çubuğa dokunun.','Noch keine Verkäufe in {y}. Sobald ein Verkauf abgeschlossen wird, erscheint er hier.':'{y} yılında henüz satış yok. Bir satış tamamlandığında burada görünür.',
+ 'Nach Verkäufer':'Satıcıya göre','Umsatz':'Ciro','Rabatte':'İndirimler','Keine Daten im Zeitraum.':'Bu dönemde veri yok.','Meistverkauft':'En çok satanlar','Stück':'Adet','Verkäufe · {p}':'Satışlar · {p}',
+ 'Datum':'Tarih','Offen':'Kalan','Details ausblenden':'Detayları gizle','Details anzeigen':'Detayları göster','Beleg':'Fiş','Storno':'İptal','Keine Verkäufe im gewählten Zeitraum.':'Seçilen dönemde satış yok.',
+ /* Verkäufe */
+ 'Neu (ohne Status)':'Yeni (durumsuz)','Neu':'Yeni','Geld ausständig':'Ödeme bekleniyor','{n} Verkauf':'{n} satış','{n} Verkäufe':'{n} satış',' · offen {p}':' · kalan {p}',
+ 'Kunde, Produkt, Verkäufer …':'Müşteri, ürün, satıcı …','Verkäufe durchsuchen':'Satışlarda ara','Meine':'Benim','Offen|filter':'Açık','Sortieren':'Sırala','Aktuellste zuerst':'En yeni önce',
+ 'Geld ausständig zuerst':'Ödeme bekleyenler önce','Nach Status':'Duruma göre','Höchster Betrag':'En yüksek tutar','Älteste zuerst':'En eski önce','Status':'Durum','Jeder Status':'Tüm durumlar',
+ 'Offene Beträge':'Açık tutarlar','{n} Verkäufe nicht voll bezahlt':'{n} satış tam ödenmedi','Heute verkauft':'Bugünkü satışlar',
+ '{n} ältere Verkäufe ausgeblendet – Suche oder Filter verwenden.':'{n} eski satış gizlendi – arama veya filtre kullanın.','Keine Verkäufe für diesen Filter.':'Bu filtreye uygun satış yok.',
+ 'Noch keine Verkäufe. Abgeschlossene Verkäufe erscheinen hier für alle Verkäufer.':'Henüz satış yok. Tamamlanan satışlar burada tüm satıcılar için görünür.','Ohne Kundenname':'Müşteri adı yok',
+ '{n} Änderung · zuletzt {by}, {at}':'{n} değişiklik · son: {by}, {at}','{n} Änderungen · zuletzt {by}, {at}':'{n} değişiklik · son: {by}, {at}','Noch keine Änderungen':'Henüz değişiklik yok',
+ 'Offen {p}':'Kalan {p}','Überzahlt {p}':'Fazla ödeme {p}','Bezahlt|status':'Ödendi','keine':'yok','+ Zahlung erfassen':'+ Ödeme ekle','Status ändern':'Durumu değiştir','Notiz':'Not',
+ '+ Kundendaten':'+ Müşteri bilgisi','Weiter bearbeiten':'Düzenlemeye devam et','Verkauf ändern':'Satışı düzenle','Anrufen':'Ara','Noch keine Kundendaten (Name, Adresse, Telefon).':'Henüz müşteri bilgisi yok (ad, adres, telefon).',
+ 'Daten hinzufügen':'Bilgi ekle','Menge':'Adet','Verlauf':'Geçmiş','Verkauf abgeschlossen{x}':'Satış tamamlandı{x}',' · Anzahlung {p} ({m})':' · Kapora {p} ({m})',
+ /* Verlauf */
+ 'Zahlung {p} ({m}) erfasst':'{p} ödeme alındı ({m})','Rückerstattung {p} ({m}) erfasst':'{p} iade yapıldı ({m})','Status auf {s} gesetzt':'Durum {s} olarak ayarlandı','Notiz: {n}':'Not: {n}',
+ 'Verkauf geändert: {x}':'Satış değiştirildi: {x}','Gesamt {a} → {b}':'Toplam {a} → {b}','Artikel: {x}':'Ürünler: {x}','Kunde: {x}':'Müşteri: {x}','Anzahlung {a} → {b}':'Kapora {a} → {b}','Details angepasst':'Detaylar güncellendi',
+ 'Kundendaten hinzugefügt':'Müşteri bilgileri eklendi','Kundendaten geändert':'Müşteri bilgileri değiştirildi','Kundendaten gespeichert':'Müşteri bilgileri kaydedildi',
+ /* Dialoge Zahlung / Status / Notiz / Kunde */
+ 'Zahlung erfassen':'Ödeme ekle','{c} · offen {p}':'{c} · kalan {p}','Betrag €':'Tutar €','Negativer Betrag = Rückerstattung':'Eksi tutar = iade','z. B. Restzahlung bei Lieferung':'örn. kalan ödeme teslimatta',
+ 'Zahlung speichern':'Ödemeyi kaydet','z. B. Liefertermin 14.10.':'örn. teslim tarihi 14.10.','Kundendaten':'Müşteri bilgileri','Vorname':'Ad','Nachname':'Soyad','Straße & Hausnummer':'Cadde/sokak ve kapı no',
+ 'z. B. Hauptstraße 12/3':'örn. Hauptstraße 12/3','PLZ':'Posta kodu','Ort':'Şehir','Telefon':'Telefon','E-Mail':'E-posta','(optional)':'(isteğe bağlı)','Notiz hinzufügen':'Not ekle',
+ 'z. B. Kunde ruft nächste Woche wegen Liefertermin an':'örn. müşteri teslim tarihi için gelecek hafta arayacak',
+ /* Benutzer */
+ 'Benutzer & Passwörter':'Kullanıcılar ve şifreler','PIN ändern':'PIN değiştir','Noch keine Verkäufer.':'Henüz satıcı yok.','z. B. Lisa':'örn. Ayşe','mind. 4 Ziffern':'en az 4 rakam','Verkäufer anlegen':'Satıcı ekle',
+ 'Admin & Lager':'Yönetici ve depo','Zugang':'Erişim','Admin-Passwort':'Yönetici şifresi','Lager-Passwort':'Depo şifresi','Neues Passwort':'Yeni şifre','Wiederholen':'Tekrar','Passwort ändern':'Şifreyi değiştir',
+ 'Passwörter und PINs werden verschlüsselt auf dem Server geprüft. Nach einer Änderung müssen sich Geräte mit diesem Zugang neu anmelden.':'Şifreler ve PIN’ler sunucuda şifrelenmiş olarak kontrol edilir. Değişiklikten sonra bu erişimi kullanan cihazlar yeniden giriş yapmalıdır.',
+ 'PIN für {n}':'{n} için PIN','Neue PIN':'Yeni PIN',
+ /* Optionen */
+ 'Lagerstand & Lieferzeit im Verkauf':'Satışta stok ve teslim süresi','Lieferzeit im Warenkorb anzeigen':'Sepette teslim süresini göster',
+ 'Grün „Lagerstand: 3× · jederzeit lieferbar“, sonst „ca. 6–8 Wochen“. Auch im Angebotstext.':'Yeşil „Stok: 3 adet · hemen teslim edilebilir“, aksi halde „yakl. 6–8 hafta“. Teklif metninde de görünür.',
+ 'Lieferzeit anzeigen':'Teslim süresini göster','Genaue Stückzahl anzeigen':'Tam adedi göster','Aus: Verkäufer sehen nur „Auf Lager“ statt „3×“.':'Kapalı: satıcılar „3 adet“ yerine sadece „Stokta“ görür.',
+ 'Stückzahl anzeigen':'Adedi göster','Text, wenn auf Lager':'Stoktaysa gösterilecek metin','Standard-Lieferzeit, wenn nicht auf Lager':'Stokta değilse standart teslim süresi',
+ 'Einzelne Produkte können im Lager eine eigene Lieferzeit haben.':'Ürünlerin depoda kendi teslim süresi olabilir.','Firmenname (Kopfzeile & Beleg)':'Firma adı (başlık ve fiş)',
+ 'So sieht der Verkäufer die Lieferzeit im Warenkorb:':'Satıcı sepette teslim süresini şöyle görür:','Lieferzeit-Anzeige ist ausgeschaltet.':'Teslim süresi gösterimi kapalı.',
+ 'Alle Daten liegen in der Datenbank auf dem Server: jedes Gerät, das die Seite geöffnet hat, sieht Änderungen sofort.':'Tüm veriler sunucudaki veritabanında durur: sayfayı açan her cihaz değişiklikleri anında görür.',
+ /* Datensicherung */
+ 'Datensicherung':'Yedekleme','Wird geladen …':'Yükleniyor …','Sicherungs-Infos konnten nicht geladen werden.':'Yedekleme bilgileri yüklenemedi.','Datenbank':'Veritabanı','Letzte Sicherung':'Son yedek',
+ 'noch keine':'henüz yok','Aufbewahrt':'Saklanan','{n} Sicherungen':'{n} yedek','{n} Sicherung':'{n} yedek','die letzten {n}':'son {n} yedek',
+ 'Letzte Sicherung in den gewählten Ordner fehlgeschlagen: {e}':'Seçilen klasöre son yedekleme başarısız oldu: {e}','Es wurde stattdessen lokal gesichert.':'Bunun yerine bu bilgisayara yedeklendi.',
+ 'Backup-Ordner':'Yedek klasörü','Leer lassen = Standardordner auf diesem PC. Tipp: einen Ordner in OneDrive, Google Drive oder auf einem NAS wählen – dann liegt jede Sicherung automatisch auch außer Haus.':'Boş bırakın = bu bilgisayardaki standart klasör. İpucu: OneDrive, Google Drive veya NAS üzerinde bir klasör seçin – böylece her yedek otomatik olarak dışarıda da saklanır.',
+ 'Ordner speichern':'Klasörü kaydet','Jetzt sichern':'Şimdi yedekle','Herunterladen':'İndir',
+ 'Gesichert wird automatisch einmal täglich. Enthalten ist alles: Produkte, Fotos, Lager, Kunden, Verkäufe, Zahlungen, Verlauf, Benutzer und Einstellungen.':'Yedekleme her gün otomatik yapılır. Her şey dahildir: ürünler, fotoğraflar, stok, müşteriler, satışlar, ödemeler, geçmiş, kullanıcılar ve ayarlar.',
+ 'Datei':'Dosya','Erstellt':'Oluşturuldu','Größe':'Boyut','Herunterladen fehlgeschlagen.':'İndirme başarısız oldu.','Sicherung erstellt':'Yedek oluşturuldu','Backup-Ordner gespeichert':'Yedek klasörü kaydedildi',
+ 'Bitte den vollständigen Pfad angeben, z. B. C:\\Users\\Name\\OneDrive\\Möbel-Backup':'Lütfen tam yolu girin, örn. C:\\Users\\Ad\\OneDrive\\Mobilya-Yedek',
+ 'Backup-Ordner ist nicht erreichbar oder nicht beschreibbar.':'Yedek klasörüne erişilemiyor veya yazılamıyor.',
+ 'Die Texte „Lieferzeit“ werden auf Türkisch automatisch übersetzt, wenn sie Wochen/Tage enthalten.':'„Teslim süresi“ metinleri hafta/gün içeriyorsa Türkçede otomatik çevrilir.',
+ /* Storno */
+ 'Verkauf stornieren?':'Satış iptal edilsin mi?','{d} · {s} · {p}. Der Verkauf wird gelöscht{x}.':'{d} · {s} · {p}. Satış silinir{x}.',' und {n} Stück kommen zurück ins Lager':' ve {n} adet depoya geri döner','Stornieren':'İptal et','Verkauf storniert':'Satış iptal edildi',
+ /* Meldungen */
+ 'Bitte zuerst die laufende Bearbeitung speichern oder abbrechen.':'Lütfen önce devam eden düzenlemeyi kaydedin veya iptal edin.','Verkauf zum Bearbeiten geladen':'Satış düzenleme için yüklendi',
+ 'Bearbeitung abgebrochen – nichts geändert':'Düzenleme iptal edildi – hiçbir şey değişmedi','Änderungen verwerfen?':'Değişiklikler silinsin mi?','So sieht der Beleg nach dem Speichern aus.':'Kaydettikten sonra fiş böyle görünür.',
+ 'Kopieren und per Mail oder WhatsApp senden. Es wird nichts gespeichert.':'Kopyalayıp e-posta veya WhatsApp ile gönderin. Hiçbir şey kaydedilmez.','Verkäufer entfernt':'Satıcı kaldırıldı','Wirklich entfernen?':'Gerçekten kaldırılsın mı?',
+ 'Optionen gespeichert':'Ayarlar kaydedildi','Name und mindestens 4-stellige PIN eingeben':'Ad ve en az 4 haneli PIN girin','{n} angelegt':'{n} eklendi','Die Passwörter stimmen nicht überein':'Şifreler eşleşmiyor',
+ 'Admin-Passwort geändert':'Yönetici şifresi değiştirildi','Lager-Passwort geändert':'Depo şifresi değiştirildi','Bitte einen Betrag eingeben':'Lütfen bir tutar girin','Zahlung gespeichert':'Ödeme kaydedildi',
+ 'Bitte einen Status wählen':'Lütfen bir durum seçin','Status gespeichert':'Durum kaydedildi','Bitte Vor- oder Nachname eingeben':'Lütfen ad veya soyad girin','Notiz gespeichert':'Not kaydedildi',
+ 'Mindestens 4 Ziffern':'En az 4 rakam','PIN für {n} geändert':'{n} için PIN değiştirildi',
+ /* Meldungen vom Server */
+ 'Daten zu groß (Foto verkleinern).':'Veri çok büyük (fotoğrafı küçültün).','Ungültige Daten.':'Geçersiz veri.','Zu viele Versuche. Bitte 5 Minuten warten.':'Çok fazla deneme. Lütfen 5 dakika bekleyin.',
+ 'PIN stimmt nicht. Bitte erneut eingeben.':'PIN yanlış. Lütfen tekrar girin.','Passwort stimmt nicht. Bitte erneut eingeben.':'Şifre yanlış. Lütfen tekrar girin.','Bitte neu anmelden.':'Lütfen yeniden giriş yapın.',
+ 'Dafür fehlt die Berechtigung.':'Bunun için yetkiniz yok.','Produkt nicht gefunden.':'Ürün bulunamadı.','Farbe nicht gefunden.':'Renk bulunamadı.','Größe nicht gefunden.':'Ölçü bulunamadı.',
+ 'Name und Kategorie sind Pflicht.':'Ad ve kategori zorunludur.','Der Warenkorb ist leer.':'Sepet boş.','Verkauf nicht gefunden (evtl. schon storniert).':'Satış bulunamadı (zaten iptal edilmiş olabilir).',
+ 'Ein Verkauf braucht mindestens einen Artikel. Zum Löschen bitte stornieren.':'Bir satışta en az bir ürün olmalı. Silmek için lütfen iptal edin.','Verkauf nicht gefunden.':'Satış bulunamadı.',
+ 'Bitte Vor- oder Nachname eingeben.':'Lütfen ad veya soyad girin.','Bitte einen Betrag eingeben.':'Lütfen bir tutar girin.','Unbekannter Status.':'Bilinmeyen durum.','Notiz ist leer.':'Not boş.',
+ 'Unbekannter Eintrag.':'Bilinmeyen kayıt.','Name und mindestens 4-stellige PIN eingeben.':'Ad ve en az 4 haneli PIN girin.','Verkäufer nicht gefunden.':'Satıcı bulunamadı.','Mindestens 4 Ziffern.':'En az 4 rakam.',
+ 'Unbekannter Zugang.':'Bilinmeyen erişim.','Mindestens 4 Zeichen.':'En az 4 karakter.','Unbekannte Anfrage.':'Bilinmeyen istek.','Serverfehler.':'Sunucu hatası.'
+};
+/* Daten-Werte: Status, Zahlungsarten, typische Kategorien, Eigenschaften, Farben, Lieferzeit-Texte */
+const TRV={
+ 'Bestellt':'Sipariş verildi','Lieferbereit':'Teslimata hazır','Geliefert':'Teslim edildi','Abgeholt':'Teslim alındı','Reklamation':'Şikâyet',
+ 'Bar':'Nakit','Bankomat / Karte':'Banka / kredi kartı','Überweisung':'Havale','Finanzierung':'Finansman',
+ 'Betten':'Yataklar','Matratzen':'Şilteler','Regale':'Raflar','Schränke':'Dolaplar','Sofas':'Kanepeler','Tische':'Masalar','Stühle':'Sandalyeler','Kommoden':'Şifonyerler','Lampen':'Lambalar',
+ 'Liegefläche':'Yatak ölçüsü','Härtegrad':'Sertlik','Größe':'Ölçü','Breite':'Genişlik','Höhe':'Yükseklik','Tiefe':'Derinlik','Ausrichtung':'Yön','Ausführung':'Model','Bezug':'Kumaş','Material':'Malzeme',
+ 'Weiß':'Beyaz','Schwarz':'Siyah','Grau':'Gri','Hellgrau':'Açık gri','Anthrazit':'Antrasit','Graphit':'Grafit','Beige':'Bej','Sand':'Kum','Kaschmir':'Kaşmir','Braun':'Kahverengi',
+ 'Blau':'Mavi','Navy':'Lacivert','Grün':'Yeşil','Salbei':'Adaçayı yeşili','Mint':'Nane yeşili','Petrol':'Petrol mavisi','Senf':'Hardal','Rot':'Kırmızı','Gelb':'Sarı',
+ 'Eiche':'Meşe','Eiche natur':'Doğal meşe','Wildeiche':'Rustik meşe','Kernbuche':'Kayın','Buche':'Kayın','Nussbaum':'Ceviz','Weiß lackiert':'Beyaz lake','Standard':'Standart',
+ 'jederzeit lieferbar':'hemen teslim edilebilir','Ottomane links':'Şezlong solda','Ottomane rechts':'Şezlong sağda',
+ 'H2 weich':'H2 yumuşak','H3 mittel':'H3 orta','H4 fest':'H4 sert','H5 extra fest':'H5 ekstra sert'
+};
+function t(s,v,lang){
+  let r=(lang||LANG)==='tr'&&TR[s]!=null?TR[s]:s.split('|')[0];
+  if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m);
+  return r;
+}
+const tv=s=>LANG==='tr'&&TRV[s]?TRV[s]:s;
+const tOpt=x=>{const i=String(x).indexOf(': ');return i<0?tv(x):tv(x.slice(0,i))+': '+tv(x.slice(i+2))};
+/* Lieferzeit-Texte sind frei eingegeben (z. B. „8–10 Wochen“) – auf Türkisch die üblichen Wörter ersetzen */
+const tLead=s=>LANG!=='tr'?s:(TRV[s]||String(s||'').replace(/jederzeit lieferbar/g,'hemen teslim edilebilir').replace(/Rest ca\./g,'kalanı yakl.').replace(/ca\./g,'yakl.')
+  .replace(/Wochen?/g,'hafta').replace(/Tagen?|Tage?/g,'gün').replace(/Monate?n?/g,'ay').replace(/sofort/g,'hemen'));
+const LOC=()=>LANG==='tr'?'tr-TR':'de-AT';
+const MONTHS_DE=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],MONTHS_L_DE=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const MONTHS_TR=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],MONTHS_L_TR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const MONTHS=()=>LANG==='tr'?MONTHS_TR:MONTHS_DE,MONTHS_L=()=>LANG==='tr'?MONTHS_L_TR:MONTHS_L_DE;
+function setLang(l){
+  LANG=l==='tr'?'tr':'de';try{localStorage.setItem('mv2_lang',LANG)}catch(e){}
+  document.documentElement.lang=LANG;fmtCache={};
+  if(cfg)drawConfig();else if(pf){keepPf();drawProdForm()}else closeModal();
+  render();
+}
+const langSwitch=()=>`<span class="seg lang" role="group" aria-label="${t('Sprache')}">${[['de','DE'],['tr','TR']].map(([k,l])=>`<button type="button" data-act="lang" data-k="${k}" aria-pressed="${LANG===k}">${l}</button>`).join('')}</span>`;
+document.documentElement.lang=LANG;
+
+/* ================= Grunddaten ================= */
+const DEFAULT_SETTINGS={firm:'FIRMA',showStock:true,showLead:true,leadIn:'jederzeit lieferbar',leadOut:'6–8 Wochen',sellers:[]};
+
+/* ================= Hilfen ================= */
+const $=s=>document.querySelector(s);
+let fmtCache={};
+const nf=(k,o)=>fmtCache[k]||(fmtCache[k]=new Intl.NumberFormat(LOC(),o));
+const eur=n=>nf('eur',{style:'currency',currency:'EUR'}).format(n||0);
+const eur0=n=>nf('eur0',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const num=s=>parseFloat(String(s??'').replace(/\s/g,'').replace(',','.'))||0;
+const r2=n=>Math.round((+n||0)*100)/100;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SS={get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tt;function toast(msg){let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2600)}
+const fmtD=iso=>new Date(iso).toLocaleDateString(LOC());
+
+/* ================= Datenschicht: Server ================= */
+const D={mode:'connecting',products:[],settings:clone(DEFAULT_SETTINGS),sales:[],events:[],loaded:false};
+const sortP=a=>a.sort((x,y)=>(x.sort??999)-(y.sort??999)||x.name.localeCompare(y.name));
+let token=SS.get('mv2_token',null);
+async function api(method,url,body,quiet){
+  let r;
+  try{r=await fetch(url,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)})}
+  catch(e){if(!quiet)toast(t('Server nicht erreichbar. Läuft der Server?'));throw e}
+  let data=null;try{data=await r.json()}catch(e){}
+  if(r.status===401&&url!=='/api/login'){logout(t('Bitte neu anmelden.'));throw new Error('401')}
+  if(!r.ok){const msg=t(data?.error||'Speichern fehlgeschlagen. Bitte nochmal versuchen.');if(!quiet&&url!=='/api/login')toast(msg);const e=new Error(msg);e.status=r.status;throw e}
+  return data;
+}
+const canSales=()=>ses&&(ses.role==='seller'||ses.role==='admin');
+async function initData(){
+  try{const p=await api('GET','/api/public',undefined,true);D.settings={...D.settings,firm:p.firm,sellers:p.sellers}}
+  catch(e){D.mode='offline';render();setTimeout(initData,4000);return}
+  if(ses&&!token){ses=null;SS.set('mv2_session',null)}
+  if(ses&&token){try{await loadAll()}catch(e){}}
+  D.mode='server';render();
+}
+async function loadAll(){
+  const s=await api('GET','/api/state');
+  D.products=sortP(s.products);D.settings={...clone(DEFAULT_SETTINGS),...s.settings};D.sales=s.sales||[];D.events=s.events||[];D.loaded=true;
+  pendingMerge();live();
+}
+/* Änderungen anderer Geräte live empfangen (Server-Sent Events über fetch) */
+let liveCtl=null;
+async function live(){
+  if(liveCtl)liveCtl.abort();
+  const ctl=liveCtl=new AbortController();let first=true;
+  while(!ctl.signal.aborted&&token){
+    try{
+      const r=await fetch('/api/stream',{headers:{Authorization:'Bearer '+token},signal:ctl.signal});
+      if(r.status===401){logout(t('Bitte neu anmelden.'));return}
+      if(r.ok&&r.body){
+        if(!first)refresh(['products','settings','sales','events']);first=false;
+        const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+        for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+          while((i=buf.indexOf('\n\n'))>=0){const ch=buf.slice(0,i);buf=buf.slice(i+2);const m=ch.match(/^data: (.*)$/m);if(m&&/^event: change$/m.test(ch)){try{refresh(JSON.parse(m[1]))}catch(e){}}}}
+      }
+    }catch(e){}
+    if(ctl.signal.aborted)return;
+    await new Promise(r=>setTimeout(r,3000));
+  }
+}
+async function refresh(cols){
+  if(!token)return;
+  const w=new Set(cols),q=[];
+  if(w.has('products'))q.push(api('GET','/api/products',undefined,true).then(x=>{D.products=sortP(x);pendingMerge()}));
+  if(w.has('settings'))q.push(api('GET','/api/settings',undefined,true).then(x=>{D.settings={...clone(DEFAULT_SETTINGS),...x}}));
+  if(canSales()&&w.has('sales'))q.push(api('GET','/api/sales',undefined,true).then(x=>{D.sales=x}));
+  if(canSales()&&w.has('events'))q.push(api('GET','/api/events',undefined,true).then(x=>{D.events=x}));
+  if(isAdmin()&&w.has('orders')&&ui.orders)q.push(api('GET','/api/orders',undefined,true).then(x=>{ui.orders=x}));
+  await Promise.allSettled(q);
+  if(ses)render();
+  if(cfg&&w.has('products'))drawConfig();
+}
+function logout(msg){
+  if(liveCtl){liveCtl.abort();liveCtl=null}
+  ses=null;token=null;SS.set('mv2_session',null);SS.set('mv2_token',null);
+  D.sales=[];D.events=[];D.loaded=false;
+  closeModal();render();if(msg)toast(msg);
+}
+async function addEvent(ev){await api('POST','/api/events',ev);await refresh(['events'])}
+async function putProduct(p,isNew){
+  if(isNew)await api('POST','/api/products',p);else await api('PUT','/api/products/'+encodeURIComponent(p.id),p);
+  await refresh(['products']);
+}
+async function delProduct(id){await api('DELETE','/api/products/'+encodeURIComponent(id));await refresh(['products'])}
+async function putSettings(patch){const s=await api('PUT','/api/settings',patch);D.settings={...clone(DEFAULT_SETTINGS),...s};render()}
+/* Lager +/- sammeln und gebündelt speichern */
+const pending={};
+function setStock(c,size,n){if(size&&c.sizes){c.sizes[size]=n;c.stock=Object.values(c.sizes).reduce((a,b)=>a+b,0)}else c.stock=n}
+function pendingMerge(){for(const k in pending){const x=pending[k];const c=byId(x.pid)?.colors.find(c=>c.name===x.color);if(c)setStock(c,x.size,x.stock)}}
+function stockChange(pid,ci,val,size){
+  const p=D.products.find(x=>x.id===pid);if(!p||!p.colors[ci])return;
+  const c=p.colors[ci],k=JSON.stringify([pid,c.name,size||'']);
+  setStock(c,size,Math.max(0,Math.round(val)));
+  if(pending[k])clearTimeout(pending[k].t);
+  pending[k]={pid,color:c.name,size:size||'',stock:size?c.sizes[size]:c.stock};
+  pending[k].t=setTimeout(async()=>{const x=pending[k];try{await api('PUT','/api/products/'+encodeURIComponent(pid)+'/stock',{color:x.color,size:x.size,stock:x.stock})}catch(e){}if(pending[k]===x)delete pending[k];refresh(['products'])},600);
+  render();
+}
+
+/* ================= Sitzung & Warenkorb ================= */
+let ses=SS.get('mv2_session',null);
+let view=null;
+let cart=LS.get('mv2_cart',[]);
+let order=LS.get('mv2_order',{customer:'',discType:'%',discVal:0,delivery:0,depType:'€',depVal:0,payment:'Bar'});
+/* Bearbeitung eines bestehenden Verkaufs: der Warenkorb wird vorübergehend mit dem Verkauf befüllt */
+let editing=LS.get('mv2_edit',null);
+const ui={cat:'Alle',q:'',lq:'',year:new Date().getFullYear(),month:'all',seller:'all',loginRole:'seller',loginSeller:null,loginErr:'',sq:'',sf:'all',sst:'all',ssort:LS.get('mv2_ssort','date'),openSales:new Set(),openStock:new Set()};
+const EMPTY_ORDER=()=>({customer:'',discType:'%',discVal:0,delivery:0,depType:'€',depVal:0,payment:'Bar'});
+function saveCart(){LS.set('mv2_cart',cart);LS.set('mv2_order',order);LS.set('mv2_edit',editing)}
+const editSale=()=>editing?D.sales.find(x=>x.id===editing.id):null;
+function startEdit(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;
+  if(editing&&editing.id!==id){toast(t('Bitte zuerst die laufende Bearbeitung speichern oder abbrechen.'));closeModal();view='verkauf';render();return}
+  if(!editing){
+    editing={id,stash:{cart:clone(cart),order:clone(order)}};
+    cart=s.items.map(l=>({pid:l.pid,name:l.name,sku:l.sku||'',color:l.color,hex:byId(l.pid)?.colors.find(c=>c.name===l.color)?.hex||'#999',opts:l.opts||[],extras:l.extras||[],unit:l.unit,qty:l.qty,disc:l.disc||0,note:l.note||''}));
+    order=s.order?{...clone(s.order),customer:s.customer||''}:{customer:s.customer||'',discType:'€',discVal:r2(s.orderDisc),delivery:+s.delivery||0,depType:'€',depVal:r2(s.deposit),payment:s.payment||'Bar'};
+    saveCart();toast(t('Verkauf zum Bearbeiten geladen'));
+  }
+  closeModal();view='verkauf';render();window.scrollTo(0,0);
+}
+function endEdit(){if(!editing)return;cart=editing.stash?.cart||[];order=editing.stash?.order||EMPTY_ORDER();editing=null;saveCart()}
+const TABS={seller:[['verkauf','Verkauf'],['verkaeufe','Verkäufe']],lager:[['lager','Lager']],admin:[['auswertung','Auswertung'],['verkauf','Verkauf'],['verkaeufe','Verkäufe'],['lager','Lager'],['bestellung','Bestellliste'],['benutzer','Benutzer'],['optionen','Optionen']]};
+const PAYMENTS=['Bar','Bankomat / Karte','Überweisung','Finanzierung'];
+const S=()=>D.settings;
+const byId=id=>D.products.find(p=>p.id===id);
+
+/* ================= Verfügbarkeit ================= */
+/* Lagerstand je Größe: p.stockBy nennt die Eigenschaft (z. B. „Liegefläche“), c.sizes hält den Bestand je Wert */
+const sizeOpt=p=>p&&p.stockBy?p.options.find(o=>o.name===p.stockBy):null;
+const baseSize=o=>(o.values.find(v=>!v.price)||o.values[0])?.label;
+function sizeOf(p,l){
+  const o=sizeOpt(p);if(!o)return '';
+  if(l.size&&o.values.some(v=>v.label===l.size))return l.size;
+  const pre=o.name+': ',x=(l.opts||[]).find(s=>s.startsWith(pre)),lab=x&&x.slice(pre.length);
+  return o.values.some(v=>v.label===lab)?lab:baseSize(o);
+}
+function stockOf(pid,color,size){
+  const p=byId(pid);const c=p?.colors.find(c=>c.name===color);
+  const o=sizeOpt(p),sz=o?(size||baseSize(o)):'';
+  let st=c?(o?(c.sizes?.[sz]||0):(c.stock||0)):0;
+  /* beim Bearbeiten zählt die vom Verkauf schon reservierte Ware als verfügbar */
+  (editSale()?.taken||[]).forEach(x=>{if(x.pid===pid&&x.color===color&&(!o||(x.size||baseSize(o))===sz))st+=x.qty});
+  return st;
+}
+function leadOf(p){return (p&&p.leadOut)||S().leadOut}
+/* text/short = Anzeige in der aktuellen Sprache; shortDe = deutscher Text, der im Verkauf gespeichert wird */
+function avail(pid,color,qty,size){
+  const st=stockOf(pid,color,size),leadDe=leadOf(byId(pid)),lead=tLead(leadDe),leadIn=tLead(S().leadIn),show=S().showStock;
+  if(st>=qty&&st>0)return {cls:'ok',text:show?t('Lagerstand: {n}× · {lead}',{n:st,lead:leadIn}):t('Auf Lager · {lead}',{lead:leadIn}),short:leadIn,shortDe:S().leadIn};
+  if(st>0)return {cls:'part',text:show?t('Lagerstand: {n}× · {n} sofort, Rest ca. {lead}',{n:st,lead}):t('Teilweise lagernd · Rest ca. {lead}',{lead}),short:t('{n} sofort, Rest ca. {lead}',{n:st,lead}),shortDe:t('{n} sofort, Rest ca. {lead}',{n:st,lead:leadDe},'de')};
+  return {cls:'no',text:t('Nicht auf Lager · Lieferzeit ca. {lead}',{lead}),short:t('ca. {lead}',{lead}),shortDe:t('ca. {lead}',{lead:leadDe},'de')};
+}
+function needFor(pid,color,size){const p=byId(pid);return cart.filter(l=>l.pid===pid&&l.color===color&&(!sizeOpt(p)||sizeOf(p,l)===(size||baseSize(sizeOpt(p))))).reduce((a,l)=>a+l.qty,0)}
+const lineAvail=l=>{const sz=sizeOf(byId(l.pid),l);return avail(l.pid,l.color,needFor(l.pid,l.color,sz),sz)};
+function totalStock(p){return p.colors.reduce((a,c)=>a+(c.stock||0),0)}
+
+/* ================= Berechnung ================= */
+function buildSale(){
+  const items=cart.map(l=>{const list=l.unit*l.qty;const net=list*(1-(+l.disc||0)/100);const a=lineAvail(l);return {...l,list,net,lead:a.short,leadDe:a.shortDe,availCls:a.cls}});
+  const list=items.reduce((a,b)=>a+b.list,0),sub=items.reduce((a,b)=>a+b.net,0);
+  let od=order.discType==='%'?sub*(+order.discVal||0)/100:(+order.discVal||0);od=Math.min(Math.max(od,0),sub);
+  const delivery=Math.max(0,+order.delivery||0);
+  const total=Math.max(sub-od+delivery,0);
+  let dep=order.depType==='%'?total*(+order.depVal||0)/100:(+order.depVal||0);dep=Math.min(Math.max(dep,0),total);
+  return {items,list,sub,lineDisc:list-sub,orderDisc:od,discount:list-sub+od,delivery,total,vat:total-total/1.2,deposit:dep,rest:total-dep,
+    customer:order.customer||'',payment:order.payment,discLabel:order.discType==='%'&&+order.discVal?`${+order.discVal} %`:''};
+}
+function offerText(s,title){
+  const st=S(),d=fmtD(s.date||Date.now());
+  const cl=contactLines(s.contact);
+  let x=`${st.firm||''}\n${t('{t} vom {d}',{t:t(title),d})}${s.sellerName?t(' · Verkäufer: {s}',{s:s.sellerName}):''}\n${cl.length?t('Kunde: ')+cl.join('\n       ')+'\n':s.customer?t('Kunde: ')+s.customer+'\n':''}\n`;
+  s.items.forEach((l,i)=>{x+=`${i+1}. ${l.qty} × ${l.name} – ${tv(l.color)}\n`;if(l.sku)x+=`   ${t('Art.-Nr. {x}',{x:l.sku})}\n`;(l.opts||[]).forEach(o=>x+=`   ${tOpt(o)}\n`);if(l.extras?.length)x+=`   ${t('Extras: {x}',{x:l.extras.join(', ')})}\n`;if(l.note)x+=`   ${t('Notiz: {n}',{n:l.note})}\n`;
+    x+=`   ${t('{p}/Stk.',{p:eur(l.unit)})}${l.disc>0?t(', {d} % Rabatt',{d:l.disc}):''} = ${eur(l.net)}\n`;if(st.showLead&&l.lead)x+=`   ${t('Lieferzeit: {x}',{x:tLead(l.lead)})}\n`;x+='\n'});
+  x+=t('Zwischensumme: {p}',{p:eur(s.sub)})+'\n';
+  if(s.orderDisc>0)x+=t('Gesamtrabatt{l}: − {p}',{l:s.discLabel?' ('+s.discLabel+')':'',p:eur(s.orderDisc)})+'\n';
+  if(s.delivery>0)x+=t('Lieferung & Montage: {p}',{p:eur(s.delivery)})+'\n';
+  x+=t('GESAMT: {p} (inkl. 20 % MwSt. {v})',{p:eur(s.total),v:eur(s.vat)})+'\n';
+  if(s.deposit>0)x+=t('Anzahlung ({m}): {p}',{m:tv(s.payment),p:eur(s.deposit)})+'\n'+t('Restbetrag: {p}',{p:eur(s.rest)})+'\n';
+  return x;
+}
+
+/* ================= Rendering ================= */
+function render(){
+  const a=document.activeElement,fid=a&&a.id,sel=(a&&'selectionStart' in a)?[a.selectionStart,a.selectionEnd]:null;
+  const app=$('#app');
+  if(D.mode==='connecting'){app.innerHTML=`<div class="login"><p class="muted">${t('Verbinde mit dem Server …')}</p></div>`;return}
+  if(D.mode==='offline'){app.innerHTML=`<div class="login"><div class="loginbox"><div style="align-self:flex-end">${langSwitch()}</div><h1>${t('Server nicht erreichbar')}</h1><p class="desc">${t('Bitte prüfen, ob der Server läuft (start.bat) und das Gerät im selben WLAN ist. Es wird automatisch erneut versucht …')}</p></div></div>`;return}
+  if(!ses){app.innerHTML=loginView();restore();return}
+  if(editing&&D.loaded&&canSales()&&!editSale()){endEdit();toast(t('Der bearbeitete Verkauf wurde storniert – Bearbeitung beendet.'))}
+  const tabs=TABS[ses.role];if(!tabs.some(x=>x[0]===view))view=tabs[0][0];
+  let body='';
+  if(view==='verkauf')body=shopView();
+  else if(view==='lager')body=lagerView();
+  else if(view==='verkaeufe')body=salesView();
+  else if(view==='auswertung')body=statsView();
+  else if(view==='benutzer')body=usersView();
+  else if(view==='optionen')body=optionsView();
+  else if(view==='bestellung')body=ordersView();
+  app.innerHTML=`<div class="wrap">
+    <header class="top"><h1 class="brand">${esc(S().firm||t('Verkaufsberater'))}<small>${ses.role==='admin'?t('Admin'):ses.role==='lager'?t('Lagerpanel'):t('Verkauf')}</small></h1>
+    ${tabs.length>1?`<nav class="tabs" aria-label="${t('Bereiche')}">${tabs.map(([k,l])=>`<button class="tab" data-act="tab" data-k="${k}" ${k===view?'aria-current="page"':''}>${t(l)}</button>`).join('')}</nav>`:''}
+    <div class="who">${langSwitch()}<span>${t('Angemeldet:')} <b>${esc(ses.role==='admin'?t('Admin'):ses.role==='lager'?t('Lager'):ses.name)}</b></span><button class="btn sm" data-act="logout">${t('Abmelden')}</button></div></header>
+    ${editing&&view!=='verkauf'&&canSales()?`<p class="note">${t('Ein Verkauf wird gerade bearbeitet.')} <button class="btn sm" data-act="tab" data-k="verkauf">${t('Zur Bearbeitung')}</button></p>`:''}
+    ${body}</div>${view==='verkauf'?`<button class="btn primary fab" data-act="toCart">${t('Warenkorb ({n}) · {p}',{n:cart.reduce((x,l)=>x+l.qty,0),p:eur(buildSale().total)})}</button>`:''}`;
+  restore();
+  function restore(){if(fid){const el=document.getElementById(fid);if(el&&el!==document.activeElement){el.focus({preventScroll:true});if(sel&&'setSelectionRange' in el){try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}}}
+}
+
+/* ---------- Login ---------- */
+function loginView(){
+  const r=ui.loginRole,sellers=S().sellers||[];
+  if(r==='seller'&&!sellers.some(s=>s.id===ui.loginSeller))ui.loginSeller=sellers[0]?.id||null;
+  return `<div class="login"><form class="loginbox" id="loginForm">
+    <div style="display:flex;align-items:flex-start;gap:10px"><div style="margin-right:auto"><div class="eyebrow">${esc(S().firm||'')}</div><h1>${t('Anmelden')}</h1></div>${langSwitch()}</div>
+    <div class="roles" role="group" aria-label="${t('Rolle')}">
+      <button type="button" class="role" data-act="lrole" data-k="seller" aria-pressed="${r==='seller'}">${t('Verkauf')}<small>${t('Beratung & Kassa')}</small></button>
+      <button type="button" class="role" data-act="lrole" data-k="lager" aria-pressed="${r==='lager'}">${t('Lager')}<small>${t('Bestände')}</small></button>
+      <button type="button" class="role" data-act="lrole" data-k="admin" aria-pressed="${r==='admin'}">${t('Admin')}<small>${t('Alles')}</small></button>
+    </div>
+    ${r==='seller'?(sellers.length?`<fieldset><legend>${t('Verkäufer')}</legend><div class="chips">${sellers.map(s=>`<button type="button" class="chip" data-act="lseller" data-k="${s.id}" aria-pressed="${s.id===ui.loginSeller}">${esc(s.name)}</button>`).join('')}</div></fieldset>`:`<p class="note">${t('Noch kein Verkäufer angelegt. Bitte als Admin anmelden und unter „Benutzer“ anlegen.')}</p>`):''}
+    <label class="form"><span style="font-weight:600;font-size:.88rem">${r==='seller'?t('PIN'):t('Passwort')}</span><input class="field" id="lpw" type="password" ${r==='seller'?'inputmode="numeric"':''} autocomplete="current-password" required></label>
+    ${ui.loginErr?`<p class="err" role="alert">${esc(t(ui.loginErr))}</p>`:''}
+    <button class="btn primary wide">${t('Anmelden')}</button>
+  </form></div>`;
+}
+async function doLogin(){
+  const pw=$('#lpw').value,btn=$('#loginForm button.primary');
+  if(btn)btn.disabled=true;
+  let r;
+  try{r=await api('POST','/api/login',{role:ui.loginRole,sellerId:ui.loginSeller,password:pw})}
+  catch(e){ui.loginErr=e.status?e.message:'Server nicht erreichbar.';render();$('#lpw')?.focus();return}
+  ui.loginErr='';token=r.token;ses=r.session;SS.set('mv2_token',token);SS.set('mv2_session',ses);view=null;
+  try{await loadAll()}catch(e){}
+  render();
+}
+
+/* ---------- Verkauf ---------- */
+function shopView(){
+  const cats=['Alle',...new Set(D.products.map(p=>p.cat))];
+  const q=ui.q.toLowerCase();
+  /* Suche nach Name oder Artikelnummer (auch der einzelnen Größen) */
+  const skuHit=p=>(p.sku||'').toLowerCase().includes(q)||p.options.some(o=>o.values.some(v=>(v.sku||'').toLowerCase().includes(q)));
+  const list=D.products.filter(p=>(ui.cat==='Alle'||p.cat===ui.cat)&&(!q||p.name.toLowerCase().includes(q)||skuHit(p)));
+  const st=S();
+  return `<div class="shop"><main>
+    <div class="bar"><nav class="cats" aria-label="${t('Kategorien')}">${cats.map(c=>`<button class="cat" aria-pressed="${c===ui.cat}" data-act="cat" data-k="${esc(c)}">${esc(c==='Alle'?t('Alle'):tv(c))}</button>`).join('')}</nav>
+    <input class="search" id="q" type="search" placeholder="${t('Produkt suchen …')}" aria-label="${t('Produkt suchen')}" value="${esc(ui.q)}"></div>
+    <div class="grid">${list.length?list.map(p=>{const ts=totalStock(p);return `
+      <button class="card" data-act="open" data-k="${p.id}">
+        <div class="pic">${picture(p)}</div>
+        <div class="info"><span class="eyebrow">${esc(tv(p.cat))}</span><h3>${esc(p.name)}</h3>
+        <span class="price num">${t('ab {p}',{p:eur(p.price)})}</span>
+        <span class="dots">${p.colors.slice(0,6).map(c=>`<i style="background:${c.hex}" title="${esc(tv(c.name))}"></i>`).join('')}</span>
+        </div>
+        ${ts>0?`<span class="st ok cardst">${st.showStock?t('{n} auf Lager',{n:ts}):t('Lagernd')}</span>`:`<span class="st no cardst">${t('Bestellware · ca. {lead}',{lead:esc(tLead(leadOf(p)))})}</span>`}
+      </button>`}).join(''):`<div class="empty">${D.products.length?t('Keine Produkte gefunden.'):t('Noch keine Produkte. Im Lagerpanel lassen sich Produkte anlegen.')}</div>`}</div>
+  </main>${cartView()}</div>`;
+}
+function cartView(){
+  const s=buildSale(),o=order,n=cart.reduce((a,l)=>a+l.qty,0),st=S();
+  const es=editSale();
+  return `<aside class="cart" id="cart" aria-label="${t('Warenkorb')}">
+   <h2>${es?t('Verkauf bearbeiten'):t('Warenkorb')} <span>${t('{n} Artikel',{n})}</span></h2>
+   ${es?`<p class="note" style="background:var(--accent-soft);color:var(--fg)">${t('Bearbeitung: Verkauf vom {d} · {s}. Produkte hinzufügen, Mengen, Rabatte und Anzahlung ändern – dann „Änderungen speichern“.',{d:fmtDT(es.date),s:esc(es.sellerName)})}</p>`:''}
+   <input class="field wide" id="o_customer" placeholder="${t('Kundenname / Telefon')}" value="${esc(o.customer)}" aria-label="${t('Kunde')}">
+   ${cart.length?s.items.map((l,i)=>{const p=byId(l.pid)||{art:'shelf',colors:[],name:l.name};const a=lineAvail(l);return `
+    <div class="line">
+      <div class="th">${picture(p,l.hex)}</div>
+      <div><div class="nm"><span>${esc(l.name)}</span><span class="num">${l.disc>0?`<span class="was">${eur(l.list)}</span> `:''}${eur(l.net)}</span></div>
+      <div class="meta">${esc(tv(l.color))}${l.opts.length?' · '+l.opts.map(x=>esc(tOpt(x))).join(' · '):''}${l.extras.length?'<br>+ '+l.extras.map(esc).join(', '):''}</div>
+      <div class="meta num">${t('{p} / Stk.',{p:eur(l.unit)})}${l.sku?' · '+t('Art.-Nr. {x}',{x:esc(l.sku)}):''}</div></div>
+      ${st.showLead?`<div class="avail"><span class="st ${a.cls}">${esc(a.text)}</span></div>`:''}
+      <div class="ctrl">
+        <span class="qty"><button data-act="lqty" data-k="${i}" data-d="-1" aria-label="${t('Weniger')}">−</button><span class="num">${l.qty}</span><button data-act="lqty" data-k="${i}" data-d="1" aria-label="${t('Mehr')}">+</button></span>
+        <label class="mini">${t('Rabatt')} <input id="ld_${i}" class="num" inputmode="decimal" data-ld="${i}" value="${l.disc||''}" placeholder="0"> %</label>
+        <input id="ln_${i}" class="field lnote" data-ln="${i}" value="${esc(l.note||'')}" placeholder="${t('Notiz zur Position (z. B. ohne Gold-Details)')}" aria-label="${t('Notiz zur Position')}">
+        <button class="rm" data-act="lrm" data-k="${i}">${t('Entfernen')}</button>
+      </div>
+    </div>`}).join(''):`<div class="empty">${t('Tippe auf ein Produkt, um es zu konfigurieren.')}</div>`}
+   <fieldset><legend>${t('Rabatt & Zusatzkosten')}</legend>
+     <div class="row"><label for="o_discVal">${t('Gesamtrabatt')}</label>
+       <span class="seg"><button data-act="dtype" data-k="%" aria-pressed="${o.discType==='%'}">%</button><button data-act="dtype" data-k="€" aria-pressed="${o.discType==='€'}">€</button></span>
+       <input class="field num" id="o_discVal" inputmode="decimal" value="${o.discVal||''}" placeholder="0"></div>
+     <div class="row"><label for="o_delivery">${t('Lieferung & Montage (€)')}</label><input class="field num" id="o_delivery" inputmode="decimal" value="${o.delivery||''}" placeholder="0"></div>
+   </fieldset>
+   <fieldset><legend>${t('Anzahlung')}</legend>
+     <div class="row"><label for="o_depVal">${t('Anzahlung')}</label>
+       <span class="seg"><button data-act="ptype" data-k="%" aria-pressed="${o.depType==='%'}">%</button><button data-act="ptype" data-k="€" aria-pressed="${o.depType==='€'}">€</button></span>
+       <input class="field num" id="o_depVal" inputmode="decimal" value="${o.depVal||''}" placeholder="0"></div>
+     <div class="row"><label for="o_payment">${t('Zahlungsart')}</label>
+       <select class="field" id="o_payment" style="width:170px;text-align:left">${PAYMENTS.map(x=>`<option value="${x}" ${x===o.payment?'selected':''}>${tv(x)}</option>`).join('')}</select></div>
+   </fieldset>
+   <div class="totals num">
+    ${s.lineDisc>0?`<div><span>${t('Listenpreis')}</span><span>${eur(s.list)}</span></div><div class="minus"><span>${t('Artikelrabatte')}</span><span>− ${eur(s.lineDisc)}</span></div>`:''}
+    <div><span>${t('Zwischensumme')}</span><span>${eur(s.sub)}</span></div>
+    ${s.orderDisc>0?`<div class="minus"><span>${t('Gesamtrabatt')}${s.discLabel?` (${s.discLabel})`:''}</span><span>− ${eur(s.orderDisc)}</span></div>`:''}
+    ${s.delivery>0?`<div><span>${t('Lieferung & Montage')}</span><span>${eur(s.delivery)}</span></div>`:''}
+    <div class="big"><span>${t('Gesamt')}</span><span>${eur(s.total)}</span></div>
+    <div class="sub"><span>${t('inkl. 20 % MwSt.')}</span><span>${eur(s.vat)}</span></div>
+    ${s.deposit>0?`<div><span>${t('Anzahlung ({m})',{m:esc(tv(o.payment))})}</span><span>− ${eur(s.deposit)}</span></div><div class="rest"><span>${t('Restbetrag')}</span><span>${eur(s.rest)}</span></div>`:''}
+   </div>
+   ${es?`<div class="row"><button class="btn ghost danger" data-act="cancelEdit">${t('Abbrechen')}</button><button class="btn wide" data-act="offer" ${cart.length?'':'disabled'}>${t('Beleg-Vorschau')}</button></div>
+   <button class="btn primary wide" data-act="checkout" ${cart.length?'':'disabled'}>${t('Änderungen speichern')}</button>`
+   :`<div class="row"><button class="btn ghost danger" data-act="clearCart" ${cart.length?'':'disabled'}>${t('Leeren')}</button><button class="btn wide" data-act="offer" ${cart.length?'':'disabled'}>${t('Angebot')}</button></div>
+   <button class="btn primary wide" data-act="checkout" ${cart.length?'':'disabled'}>${t('Verkauf abschließen')}</button>`}
+  </aside>`;
+}
+
+/* ---------- Konfigurator ---------- */
+let cfg=null;
+function openConfig(id){
+  const p=byId(id);if(!p)return;const so=sizeOpt(p),bs=so?baseSize(so):'';
+  /* Farbe vorwählen, die in der Grundgröße lagernd ist – sonst irgendeine lagernde */
+  let ci=p.colors.findIndex(c=>stockOf(id,c.name,bs)>0);if(ci<0)ci=Math.max(0,p.colors.findIndex(c=>(c.stock||0)>0));
+  cfg={pid:id,color:ci,opts:p.options.map(o=>o===so?Math.max(0,o.values.findIndex(v=>v.label===bs)):0),extras:new Set(),qty:1};drawConfig();
+}
+/* Artikelnummer: die der gewählten Größe/Ausführung, sonst die des Produkts */
+function cfgSku(p){for(let i=0;i<p.options.length;i++){const v=p.options[i].values[cfg.opts[i]];if(v&&v.sku)return v.sku}return p.sku||''}
+function cfgPrice(p){let u=p.price+(p.colors[cfg.color]?.price||0);p.options.forEach((o,i)=>u+=o.values[cfg.opts[i]]?.price||0);cfg.extras.forEach(i=>u+=p.extras[i]?.price||0);return u}
+const plus=v=>v>0?`+${eur(v)}`:v<0?`−${eur(-v)}`:'';
+function drawConfig(){
+  const p=byId(cfg.pid);if(!p){closeModal();return}
+  const col=p.colors[cfg.color],st=S();
+  const so=sizeOpt(p),si=so?p.options.indexOf(so):-1,sz=so?so.values[cfg.opts[si]]?.label:'';
+  const a=col?avail(p.id,col.name,needFor(p.id,col.name,sz)+cfg.qty,sz):null;
+  const stTag=n=>n>0?(st.showStock?t('{n}× lagernd',{n}):t('lagernd')):t('Bestellung');
+  modal(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
+    <div class="stage">${picture(p,col?.hex)}${p.img&&col?`<span class="st" style="align-self:center;background:var(--surface)"><i style="width:12px;height:12px;border-radius:50%;background:${col.hex}"></i>${esc(tv(col.name))}</span>`:''}</div>
+    <div class="panel">
+      <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button>
+      <span class="eyebrow">${esc(tv(p.cat))}</span><h2>${esc(p.name)}</h2>${cfgSku(p)?`<span class="hint num">${t('Art.-Nr. {x}',{x:esc(cfgSku(p))})}</span>`:''}${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}</div>
+      ${p.colors.length?`<fieldset><legend>${t('Farbe · {c}',{c:esc(tv(col.name))})}</legend><div class="swatches">${p.colors.map((c,i)=>`<button class="sw" data-act="col" data-k="${i}" aria-pressed="${i===cfg.color}"><i style="background:${c.hex}"></i>${esc(tv(c.name))}${c.price?`<small>${plus(c.price)}</small>`:''}${(()=>{const n=stockOf(p.id,c.name,sz);return `<span class="sk ${n>0?'ok':'no'}">${stTag(n)}</span>`})()}</button>`).join('')}</div>
+      ${so?`<p class="hint" style="margin:0">${t('Lagerstand bei {o} {v}',{o:esc(tv(so.name)),v:esc(sz)})}</p>`:''}
+      ${a?`<span class="st ${a.cls}">${esc(a.text)}</span>`:''}</fieldset>`:''}
+      ${p.options.map((o,oi)=>`<fieldset><legend>${esc(tv(o.name))}${oi===si&&col?t(' · Lagerstand in {c}',{c:esc(tv(col.name))}):''}</legend><div class="chips">${o.values.map((v,vi)=>{const n=oi===si&&col?stockOf(p.id,col.name,v.label):null;
+        return `<button class="chip" data-act="opt" data-k="${oi}" data-v="${vi}" aria-pressed="${cfg.opts[oi]===vi}">${esc(tv(v.label))} ${v.price?`<small>${plus(v.price)}</small>`:''}${n!==null?`<small class="ck ${n>0?'ok':'no'}">${stTag(n)}</small>`:''}</button>`}).join('')}</div></fieldset>`).join('')}
+      ${p.extras.length?`<fieldset><legend>${t('Extras')}</legend><div class="chips">${p.extras.map((e,i)=>`<button class="chip" data-act="ex" data-k="${i}" aria-pressed="${cfg.extras.has(i)}">${esc(e.label)} <small>${plus(e.price)}</small></button>`).join('')}</div></fieldset>`:''}
+      ${so&&p.colors.length>1?`<div><button class="btn sm" data-act="cfgGrid">${cfg.grid?'▾':'▸'} ${t('Lagerstand aller Farben & Größen')}</button>
+        ${cfg.grid?`<div class="tw" style="margin-top:8px"><table class="sgrid num"><thead><tr><th>${t('Farbe')}</th>${so.values.map(v=>`<th class="r">${esc(tv(v.label).replace(/ × /g,'×'))}</th>`).join('')}</tr></thead><tbody>
+        ${p.colors.map((c,ci)=>`<tr><td><span class="cn"><i style="background:${c.hex}"></i>${esc(tv(c.name))}</span></td>${so.values.map(v=>{const n=stockOf(p.id,c.name,v.label);return `<td class="r">${n>0?`<span class="st ok">${st.showStock?n:'✓'}</span>`:'<span class="muted">–</span>'}</td>`}).join('')}</tr>`).join('')}
+        </tbody></table></div>`:''}</div>`:''}
+      <div class="foot">
+        <span class="qty"><button data-act="cq" data-d="-1" aria-label="${t('Weniger')}">−</button><span class="num">${cfg.qty}</span><button data-act="cq" data-d="1" aria-label="${t('Mehr')}">+</button></span>
+        <span class="sum num">${eur(cfgPrice(p)*cfg.qty)}</span>
+        <button class="btn primary" data-act="addcart">${t('In den Warenkorb')}</button>
+      </div>
+    </div></div>`);
+}
+function addToCart(){
+  const p=byId(cfg.pid),col=p.colors[cfg.color]||{name:'—',hex:'#999'};
+  const item={pid:p.id,name:p.name,sku:cfgSku(p),color:col.name,hex:col.hex,opts:p.options.map((o,i)=>`${o.name}: ${o.values[cfg.opts[i]].label}`),extras:[...cfg.extras].sort().map(i=>p.extras[i].label),unit:cfgPrice(p),qty:cfg.qty,disc:0};
+  const same=cart.find(l=>l.pid===item.pid&&l.color===item.color&&l.opts.join()===item.opts.join()&&l.extras.join()===item.extras.join());
+  if(same)same.qty+=item.qty;else cart.push(item);
+  saveCart();closeModal();render();toast(t('{n} hinzugefügt',{n:p.name}));
+}
+function openCheckout(){
+  const s=buildSale(),es=editSale();
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${es?t('Änderungen speichern'):t('Verkauf abschließen')}"><div class="panel">
+    <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${es?t('Änderungen speichern'):t('Verkauf abschließen')}</h2>
+    <p class="desc">${es?t('Bisher {a} → neu {b}. Der Lagerstand wird an die neuen Mengen angepasst; Zahlungen und Status bleiben erhalten.',{a:eur(es.total),b:eur(s.total)}):t('Der Verkauf wird gespeichert und lagernde Ware vom Lagerstand abgebucht.')}</p></div>
+    <div class="tw"><table><thead><tr><th>${t('Artikel')}</th><th>${t('Lieferung')}</th><th class="r">${t('Betrag')}</th></tr></thead><tbody>
+    ${s.items.map(l=>`<tr><td>${l.qty} × ${esc(l.name)}<br><span class="hint">${esc(tv(l.color))}</span></td><td><span class="st ${l.availCls}">${esc(l.lead)}</span></td><td class="r num">${eur(l.net)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="totals num"><div class="big"><span>${t('Gesamt')}</span><span>${eur(s.total)}</span></div>
+    ${s.deposit>0?`<div><span>${t('Anzahlung ({m})',{m:esc(tv(s.payment))})}</span><span>${eur(s.deposit)}</span></div><div class="rest"><span>${t('Restbetrag')}</span><span>${eur(s.rest)}</span></div>`:`<div class="sub"><span>${t('Keine Anzahlung erfasst')}</span><span></span></div>`}</div>
+    <div class="foot"><span style="margin-right:auto"></span><button class="btn ghost" data-act="close">${t('Zurück')}</button><button class="btn primary" data-act="confirmSale">${es?t('Speichern'):t('Jetzt abschließen')}</button></div>
+  </div></div>`);
+}
+async function confirmSale(btn){
+  const label=btn.textContent;btn.disabled=true;btn.textContent=t('Speichert …');
+  const s=buildSale(),es=editSale();
+  const body={items:s.items.map(({hex,leadDe,...r})=>({...r,lead:leadDe})),order:{...order}};
+  try{
+    const sale=es?await api('PUT','/api/sales/'+encodeURIComponent(es.id),body):await api('POST','/api/sales',body);
+    if(es){endEdit();ui.openSales.add(sale.id)}
+    else{cart=[];order={...EMPTY_ORDER(),payment:order.payment};saveCart()}
+    await refresh(['sales','events','products']);
+    modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Verkauf gespeichert')}"><div class="panel">
+      <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><span class="st ok">${t('Gespeichert')}</span><h2 style="margin-top:8px">${es?t('Verkauf geändert'):t('Verkauf abgeschlossen')}</h2>
+      <p class="desc">${t('Beleg zum Kopieren für Kunde, Mail oder WhatsApp.')}</p></div>
+      <pre class="offer" id="offerTxt">${esc(offerText(sale,'AUFTRAG'))}</pre>
+      <div class="foot"><button class="btn primary" data-act="contactModal" data-k="${sale.id}" style="margin-right:auto">${sale.contact?t('Kundendaten bearbeiten'):t('+ Kundendaten hinzufügen')}</button><button class="btn ghost" data-act="close">${t('Fertig')}</button><button class="btn" data-act="copy">${t('Text kopieren')}</button><button class="btn" data-act="saleDetail" data-k="${sale.id}">${t('Rechnung / Beleg')}</button></div></div></div>`);
+  }catch(e){btn.disabled=false;btn.textContent=label}
+}
+
+/* ---------- Lager ---------- */
+function lagerView(){
+  const q=ui.lq.toLowerCase();
+  const list=D.products.filter(p=>!q||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||tv(p.cat).toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)||p.options.some(o=>o.values.some(v=>(v.sku||'').toLowerCase().includes(q))));
+  const units=D.products.reduce((a,p)=>a+totalStock(p),0);
+  const value=D.products.reduce((a,p)=>a+p.colors.reduce((b,c)=>b+(c.stock||0)*(p.price+(c.price||0)),0),0);
+  const empty=D.products.reduce((a,p)=>a+p.colors.filter(c=>!(c.stock>0)).length,0);
+  return `<div class="panelhead"><h2>${t('Lagerbestand')}</h2>
+    <input class="search" id="lq" type="search" placeholder="${t('Produkt oder Kategorie …')}" aria-label="${t('Lager durchsuchen')}" value="${esc(ui.lq)}">
+    <button class="btn primary" data-act="newProd">${t('+ Produkt anlegen')}</button></div>
+   <div class="kpis num">
+    <div class="kpi"><span class="eyebrow">${t('Produkte')}</span><b>${D.products.length}</b><span>${t('{n} Farbvarianten',{n:D.products.reduce((a,p)=>a+p.colors.length,0)})}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Stück auf Lager')}</span><b>${units}</b><span>${t('alle Varianten')}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Lagerwert')}</span><b>${eur0(value)}</b><span>${t('zum Grundpreis (VK)')}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Nicht lagernd')}</span><b>${empty}</b><span>${t('Varianten mit 0 Stück')}</span></div>
+   </div>
+   <div class="stock">${list.length?list.map(stockCard).join(''):`<div class="empty">${D.products.length?t('Nichts gefunden.'):t('Noch keine Produkte. Mit „+ Produkt anlegen“ das erste Möbelstück erfassen.')}</div>`}</div>`;
+}
+/* Lager-Karte: zugeklappt nur Foto, Name und Summe; aufgeklappt Tabelle Farben × Größen zum direkten Eintragen */
+function stockCard(p){
+  const so=sizeOpt(p),open=ui.openStock.has(p.id),total=totalStock(p);
+  const cells=so?p.colors.length*so.values.length:p.colors.length;
+  const inStock=so?p.colors.reduce((a,c)=>a+so.values.filter(v=>(c.sizes?.[v.label]||0)>0).length,0):p.colors.filter(c=>(c.stock||0)>0).length;
+  const inp=(n,ci,si,lab)=>`<input id="stk_${p.id}_${ci}_${si}" class="num sgi ${n>0?'has':''}" inputmode="numeric" data-stk="${p.id}" data-i="${ci}" data-s="${si}" value="${n||''}" placeholder="0" aria-label="${t('Bestand {x}',{x:esc(p.name+' '+lab)})}">`;
+  const grid=!open?'':so
+    ?`<div class="tw"><table class="sgrid num"><thead><tr><th>${t('Farbe')}</th>${so.values.map(v=>`<th class="r">${esc(tv(v.label).replace(/ × /g,'×'))}</th>`).join('')}<th class="r">${t('Summe')}</th></tr></thead><tbody>
+      ${p.colors.map((c,ci)=>`<tr><td><span class="cn"><i style="background:${c.hex}"></i>${esc(tv(c.name))}</span></td>${so.values.map((v,si)=>`<td class="r">${inp(c.sizes?.[v.label]||0,ci,si,tv(c.name)+' '+v.label)}</td>`).join('')}<td class="r"><b>${c.stock||0}</b></td></tr>`).join('')}
+      <tr class="tot"><td>${t('Summe')}</td>${so.values.map(v=>`<td class="r">${p.colors.reduce((a,c)=>a+(c.sizes?.[v.label]||0),0)}</td>`).join('')}<td class="r"><b>${total}</b></td></tr>
+     </tbody></table></div>`
+    :`<div class="tw"><table class="sgrid num"><thead><tr><th>${t('Farbe')}</th><th class="r">${t('Bestand')}</th></tr></thead><tbody>
+      ${p.colors.map((c,ci)=>`<tr><td><span class="cn"><i style="background:${c.hex}"></i>${esc(tv(c.name))}</span></td><td class="r">${inp(c.stock||0,ci,-1,tv(c.name))}</td></tr>`).join('')}
+     </tbody></table></div>`;
+  return `<section class="sp ${open?'open':''}"><div class="pic">${picture(p)}</div>
+   <div style="min-width:0"><div class="hd"><button class="sptitle" data-act="toggleStock" data-k="${p.id}" aria-expanded="${open}"><span class="eyebrow">${t('{c} · Lieferzeit {lead}',{c:esc(tv(p.cat)),lead:esc(tLead(leadOf(p)))})}</span><h3>${open?'▾':'▸'} ${esc(p.name)}</h3>
+      <span class="hint">${total>0?`<b style="color:var(--ok)">${t('{n} Stück auf Lager',{n:total})}</b>`:t('nichts auf Lager')} · ${t('{a} von {b} Varianten lagernd',{a:inStock,b:cells})}</span></button>
+    <div class="acts"><label class="mini">${t('Grundpreis €')} <input id="pp_${p.id}" class="num ppin" inputmode="decimal" data-price="${p.id}" value="${String(p.price).replace('.',',')}" aria-label="${t('Grundpreis €')} ${esc(p.name)}"></label>
+      <button class="btn sm" data-act="toggleStock" data-k="${p.id}">${open?t('Zuklappen'):t('Farben & Größen')}</button><button class="btn sm" data-act="editProd" data-k="${p.id}">${t('Bearbeiten')}</button><button class="btn sm danger" data-act="delProd" data-k="${p.id}">${t('Löschen')}</button></div></div>
+    ${grid}
+   </div></section>`;
+}
+/* Produktformular – Eingaben bleiben so, wie sie eingetippt werden (keine Übersetzung der Daten) */
+let pf=null;
+/* Standard-Stofffarben – werden bei neuen Produkten vorausgefüllt (hier an die eigene Kollektion anpassen) */
+const FABRICS=[['Creme','#D0CCC9'],['Hellgrau','#BCBDB8'],['Sand','#B6AC9F'],['Camel','#B49E79'],['Taupe','#9F9487'],['Rosé','#C5A9B2'],['Aubergine','#554766'],['Bordeaux','#7E283B'],['Senf','#B29849'],['Rost','#A1461E'],['Petrol','#1E6159'],['Ozean','#1C556D'],['Blau','#1E3E6B'],['Navy','#19274C'],['Grau','#93989B'],['Anthrazit','#5B5B5F'],['Schiefer','#383B48'],['Schwarz','#28272B'],['Altrosa','#B8867E']];
+const fabricColors=()=>FABRICS.map(([name,hex])=>({name,hex,price:0,stock:0}));
+/* Standard-Größen zum Anhaken (Liegeflächen) */
+const STD_SIZES=['80 × 200','90 × 200','100 × 200','120 × 200','140 × 200','150 × 200','160 × 200','180 × 200','200 × 200','200 × 220'];
+const isSizeLabel=l=>/^\d{2,3} × \d{3}$/.test(l);
+const sizeSort=(a,b)=>parseInt(a)-parseInt(b)||parseInt(a.split('× ')[1])-parseInt(b.split('× ')[1]);
+const optLine=o=>`${o.name}: ${o.values.map(v=>`${v.label} = ${v.price}${v.sku||(isAdmin()&&v.cost!=null)?' = '+(v.sku||''):''}${isAdmin()&&v.cost!=null?' = '+v.cost:''}`).join('; ')}`;
+function openProdForm(id){
+  const p=id?clone(byId(id)):{id:null,name:'',cat:'',price:'',art:'bed',desc:'',leadOut:'',img:null,colors:fabricColors(),options:[],extras:[]};
+  // Größen-Eigenschaft, die nur aus Maßen wie „160 × 200“ besteht, wird über die Häkchen-Tabelle bearbeitet
+  const so=p.options.find(o=>o.name===p.stockBy&&o.values.length&&o.values.every(v=>isSizeLabel(v.label)))
+    ||(!p.stockBy?p.options.find(o=>o.values.length&&o.values.every(v=>isSizeLabel(v.label))):null);
+  const sizeMode=!!so||!p.stockBy;
+  const labels=[...new Set([...STD_SIZES,...(so?so.values.map(v=>v.label):[])])].sort(sizeSort);
+  pf={...p,stockBy:p.stockBy||'',savedStockBy:p.stockBy||'',sku:p.sku||'',cost:p.cost??'',
+    sizeMode,sizeName:so?so.name:'Größe',
+    sizes:labels.map(l=>{const v=so&&so.values.find(x=>x.label===l);return {label:l,on:!!v,price:v?String(r2((+p.price||0)+(+v.price||0))).replace('.',','):'',sku:v?.sku||''}}),
+    optsTxt:p.options.filter(o=>o!==so).map(optLine).join('\n'),extTxt:p.extras.map(e=>`${e.label} = ${e.price}`).join('; ')};
+  drawProdForm();
+}
+function keepPf(){
+  if(!$('#pf_name'))return;
+  ['name','sku','cat','price','art','desc','leadOut','cost'].forEach(k=>{const el=$('#pf_'+k);if(el)pf[k]=el.value});
+  pf.optsTxt=$('#pf_opts').value;pf.extTxt=$('#pf_ext').value;
+  if($('#pf_stockBy'))pf.stockBy=$('#pf_stockBy').value;
+  if(pf.sizeMode)pf.sizes=pf.sizes.map((s,i)=>({...s,on:$('#sz_on'+i).checked,price:$('#sz_p'+i).value,sku:$('#sz_k'+i).value}));
+  /* Größen-Bestand (c.sizes) bleibt erhalten; Gesamtbestand nur eintragbar, wenn nicht nach Größe getrennt */
+  pf.colors=pf.colors.map((c,i)=>({...c,name:$('#pc_n'+i).value,hex:$('#pc_h'+i).value,price:num($('#pc_p'+i).value),stock:Math.max(0,Math.round(num($('#pc_s'+i).value)))}));
+}
+const optNames=txt=>String(txt||'').split('\n').map(l=>{const i=l.indexOf(':');return i<0?'':l.slice(0,i).trim()}).filter(Boolean);
+const stockByOptions=(names,cur)=>`<option value="">${t('Nicht getrennt (nur je Farbe)')}</option>${names.map(n=>`<option value="${esc(n)}" ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}`;
+function drawProdForm(){
+  const cats=[...new Set(D.products.map(p=>p.cat))];
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Produkt')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${pf.id?t('Produkt bearbeiten'):t('Produkt anlegen')}</h2></div>
+   <form class="form" id="pfForm">
+    <label>${t('Foto')} <input type="file" id="pf_img" accept="image/*"><span class="hint">${t('Optional. Ohne Foto wird eine Illustration in der gewählten Farbe gezeigt.')}</span></label>
+    ${pf.img?`<div class="row"><img src="${pf.img}" alt="${t('Vorschau')}" style="max-height:120px;max-width:200px;object-fit:contain;border-radius:10px"><button type="button" class="btn sm danger" data-act="pfNoImg">${t('Foto entfernen')}</button></div>`:''}
+    <div class="frow"><label style="flex:2 1 220px">${t('Name')} <input class="field" id="pf_name" required value="${esc(pf.name)}" placeholder="${t('z. B. Polsterbett Mila')}"></label>
+      <label>${t('Artikelnummer')} <input class="field" id="pf_sku" value="${esc(pf.sku||'')}" placeholder="ART-001"></label>
+      ${isAdmin()?`<label>${t('Einkaufspreis €')} <input class="field num" id="pf_cost" inputmode="decimal" value="${esc(pf.cost)}" placeholder="–"><span class="hint">${t('nur für Admin sichtbar')}</span></label>`:''}</div>
+    <div class="frow">
+      <label>${t('Kategorie')} <input class="field" id="pf_cat" list="catlist" required value="${esc(pf.cat)}" placeholder="${t('Betten')}"><datalist id="catlist">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+      <label>${t('Grundpreis €')} <input class="field num" id="pf_price" inputmode="decimal" required value="${esc(pf.price)}" placeholder="999"></label>
+      <label>${t('Illustration')} <select class="field" id="pf_art">${[['bed','Bett'],['mattress','Matratze'],['shelf','Regal'],['wardrobe','Schrank'],['sofa','Sofa'],['table','Tisch']].map(([k,v])=>`<option value="${k}" ${pf.art===k?'selected':''}>${t(v)}</option>`).join('')}</select></label>
+    </div>
+    <div class="frow">
+      <label style="flex:2 1 220px">${t('Beschreibung')} <input class="field" id="pf_desc" value="${esc(pf.desc)}"></label>
+      <label>${t('Lieferzeit, wenn nicht lagernd')} <input class="field" id="pf_leadOut" value="${esc(pf.leadOut||'')}" placeholder="${esc(S().leadOut)}"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+     <div class="crow chead"><span></span><span>${t('Farbe')}</span><span>${t('Aufpreis €')}</span><span>${t('Bestand')}</span><span></span></div>
+     ${pf.colors.map((c,i)=>`<div class="crow"><input type="color" id="pc_h${i}" value="${esc(c.hex)}" aria-label="${t('Farbton')}"><input class="field" id="pc_n${i}" value="${esc(c.name)}" placeholder="${t('Farbname')}" aria-label="${t('Farbname')}" required><input class="field num" id="pc_p${i}" inputmode="decimal" value="${c.price||''}" placeholder="0" aria-label="${t('Aufpreis')}"><input class="field num" id="pc_s${i}" inputmode="numeric" value="${c.stock||0}" aria-label="${t('Bestand')}" ${pf.stockBy&&pf.stockBy===pf.savedStockBy?`readonly title="${t('Bestand je Größe im Lager eintragen')}" style="opacity:.6"`:''}><button type="button" class="x" data-act="pfDelColor" data-k="${i}" aria-label="${t('Farbe entfernen')}" ${pf.colors.length<2?'disabled':''}>×</button></div>`).join('')}
+     <div class="row" style="flex-wrap:wrap"><button type="button" class="btn sm" data-act="pfAddColor">${t('+ Farbe')}</button>
+      <button type="button" class="btn sm" data-act="pfFabrics">${t('Alle Stofffarben')}</button>
+      <button type="button" class="btn sm ghost" data-act="pfStdColor">${t('Nur „Standard“ (Holzmöbel)')}</button></div>
+    </div>
+    ${pf.sizeMode?`<fieldset><legend>${t('Größen')}</legend>
+      <span class="hint">${t('Haken bei allen Größen, die es gibt. Preis je Größe eintragen – leer = Grundpreis. Der Lagerstand wird dann je Farbe und Größe geführt.')}</span>
+      <div class="szpick">${pf.sizes.map((s,i)=>`<div class="szrow ${s.on?'on':''}"><label class="szc"><input type="checkbox" id="sz_on${i}" ${s.on?'checked':''} data-szon="${i}"> <b>${esc(s.label.replace(/ × /,'x'))}</b></label>
+        <input class="field num" id="sz_p${i}" inputmode="decimal" value="${esc(s.price)}" placeholder="${t('Preis €')}" aria-label="${t('Preis €')} ${esc(s.label)}">
+        <input class="field" id="sz_k${i}" value="${esc(s.sku)}" placeholder="${t('Art.-Nr.')}" aria-label="${t('Artikelnummer')} ${esc(s.label)}"></div>`).join('')}</div>
+      <div class="row"><input class="field" id="sz_new" placeholder="${t('andere Größe, z. B. 200 × 220')}" style="flex:1"><button type="button" class="btn sm" data-act="pfAddSize">${t('+ Größe')}</button></div>
+     </fieldset>`:''}
+    <label>${pf.sizeMode?t('Weitere Eigenschaften'):t('Eigenschaften')} <textarea id="pf_opts" placeholder="Härtegrad: H2 = 0; H3 = 0; H4 = 30">${esc(pf.optsTxt)}</textarea><span class="hint">${t('Eine Zeile pro Eigenschaft – Name: Wert = Aufpreis; Wert = Aufpreis. Optional mit Artikelnummer: Wert = Aufpreis = Art.-Nr.')}</span></label>
+    ${pf.sizeMode?'':`<label>${t('Lagerstand getrennt nach')} <select class="field" id="pf_stockBy">${stockByOptions(optNames(pf.optsTxt),pf.stockBy||'')}</select>
+      <span class="hint">${pf.stockBy?(pf.stockBy===pf.savedStockBy?t('Bestand wird je Farbe und {o} geführt – Stückzahlen im Lager bei jeder Größe eintragen. Die Spalte „Bestand“ oben zeigt die Summe.',{o:esc(pf.stockBy)}):t('Nach dem Speichern wird der Bestand je {o} geführt. Der bisherige Bestand landet bei der Grundgröße (ohne Aufpreis) und kann im Lager verteilt werden.',{o:esc(pf.stockBy)})):t('Z. B. „Liegefläche“ wählen, um zu sehen, wie viele Betten in 140, 160, 180 … lagernd sind.')}</span></label>`}
+    <label>${t('Extras')} <textarea id="pf_ext" placeholder="Bettkasten = 249; Topper = 189">${esc(pf.extTxt)}</textarea><span class="hint">${t('Extra = Aufpreis, getrennt mit Strichpunkt')}</span></label>
+    <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Speichern')}</button></div>
+   </form></div></div>`);
+}
+/* „Wert = Aufpreis“ oder „Wert = Aufpreis = Artikelnummer“, getrennt mit Strichpunkt */
+/* 4. Teil (nur Admin): Einkaufspreis der Variante */
+function pairs(s){return s.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const [l,v,k,c]=x.split('=');const o={label:(l||'').trim(),price:num(v||0)};if(k&&k.trim())o.sku=k.trim();if(isAdmin())o.cost=c&&c.trim()?num(c):null;return o}).filter(x=>x.label)}
+const isAdmin=()=>ses&&ses.role==='admin';
+async function saveProdForm(){
+  keepPf();
+  const options=pf.optsTxt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(':');return i<0?null:{name:l.slice(0,i).trim(),values:pairs(l.slice(i+1))}}).filter(o=>o&&o.values.length);
+  let price=num(pf.price),stockBy=options.some(o=>o.name===pf.stockBy)?pf.stockBy:'';
+  // angehakte Größen → Größen-Eigenschaft: Grundpreis = günstigste Größe, die anderen als Aufpreis
+  const sel=pf.sizeMode?pf.sizes.filter(s=>s.on):[];
+  if(sel.length){
+    const abs=sel.map(s=>String(s.price).trim()===''?price:num(s.price)),base=Math.min(...abs);
+    options.unshift({name:pf.sizeName,values:sel.map((s,i)=>{const v={label:s.label,price:r2(abs[i]-base)};if(s.sku.trim())v.sku=s.sku.trim();return v})});
+    price=base;stockBy=pf.sizeName;
+  }else if(pf.sizeMode)stockBy='';
+  const p={id:pf.id,name:pf.name.trim(),sku:(pf.sku||'').trim(),...(isAdmin()?{cost:String(pf.cost??'').trim()===''?null:num(pf.cost)}:{}),cat:pf.cat.trim(),price,art:pf.art,desc:pf.desc.trim(),leadOut:pf.leadOut.trim(),img:pf.img||null,
+    stockBy,
+    colors:pf.colors.filter(c=>c.name.trim()).map(c=>({...c,name:c.name.trim()})),options,extras:pairs(pf.extTxt)};
+  if(!p.colors.length)p.colors=[{name:'Standard',hex:'#9AA19D',price:0,stock:0}];
+  const isNew=!pf.id;
+  try{await putProduct(p,isNew);closeModal();toast(isNew?t('Produkt angelegt'):t('Produkt gespeichert'))}catch(e){}
+}
+function readImg(file){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);keepPf();pf.img=cv.toDataURL('image/jpeg',.72);drawProdForm()};im.src=r.result};r.readAsDataURL(file);
+}
+function confirmDelProd(id){
+  const p=byId(id);if(!p)return;
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Produkt löschen')}"><div class="panel">
+    <div><h2>${t('„{n}“ löschen?',{n:esc(p.name)})}</h2><p class="desc">${t('Das Produkt und sein Lagerstand ({n} Stück) werden entfernt. Bereits abgeschlossene Verkäufe bleiben erhalten.',{n:totalStock(p)})}</p></div>
+    <div class="foot"><span style="margin-right:auto"></span><button class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary" style="background:var(--danger);border-color:var(--danger)" data-act="doDelProd" data-k="${id}">${t('Löschen')}</button></div></div></div>`);
+}
+
+/* ---------- Auswertung (Admin) ---------- */
+function statsView(){
+  const st=S(),years=[...new Set([new Date().getFullYear(),...D.sales.map(s=>s.year)])].sort((a,b)=>b-a);
+  const inYear=D.sales.filter(s=>s.year===+ui.year&&(ui.seller==='all'||s.sellerId===ui.seller));
+  const sel=inYear.filter(s=>ui.month==='all'||s.month===+ui.month);
+  const sum=(arr,k)=>arr.reduce((a,s)=>a+(+s[k]||0),0);
+  const rev=sum(sel,'total'),disc=sum(sel,'discount'),list=sum(sel,'list'),vat=sum(sel,'vat');const dep=sel.reduce((a,s)=>a+paidOf(s),0),rest=sel.reduce((a,s)=>a+Math.max(0,restOf(s)),0);
+  const per=Array.from({length:12},(_,m)=>sum(inYear.filter(s=>s.month===m+1),'total'));
+  const max=Math.max(...per,0);
+  const nice=max>0?Math.ceil(max/Math.pow(10,Math.floor(Math.log10(max))))*Math.pow(10,Math.floor(Math.log10(max))):0;
+  const sellers={};sel.forEach(s=>{const k=s.sellerName||'—';sellers[k]=sellers[k]||{n:0,rev:0,disc:0};sellers[k].n++;sellers[k].rev+=+s.total||0;sellers[k].disc+=+s.discount||0});
+  const prods={};sel.forEach(s=>s.items.forEach(i=>{prods[i.name]=prods[i.name]||{q:0,rev:0};prods[i.name].q+=i.qty;prods[i.name].rev+=i.net}));
+  const top=Object.entries(prods).sort((a,b)=>b[1].rev-a[1].rev).slice(0,6);
+  const ML=MONTHS_L();
+  const period=ui.month==='all'?t('Jahr {y}',{y:ui.year}):`${ML[ui.month-1]} ${ui.year}`;
+  return `<div class="panelhead"><h2>${t('Auswertung')}</h2>
+    <div class="filters">
+      <label>${t('Jahr')}<select class="field" id="f_year">${years.map(y=>`<option ${y===+ui.year?'selected':''}>${y}</option>`).join('')}</select></label>
+      <label>${t('Monat')}<select class="field" id="f_month"><option value="all">${t('Ganzes Jahr')}</option>${ML.map((m,i)=>`<option value="${i+1}" ${+ui.month===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
+      <label>${t('Verkäufer')}<select class="field" id="f_seller"><option value="all">${t('Alle')}</option>${[...(st.sellers||[]),{id:'admin',name:t('Admin')}].map(s=>`<option value="${s.id}" ${ui.seller===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    </div></div>
+   <div class="kpis num">
+    <div class="kpi"><span class="eyebrow">${t('Umsatz · {p}',{p:esc(period)})}</span><b>${eur0(rev)}</b><span>${t('brutto, davon MwSt. {v}',{v:eur0(vat)})}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Verkäufe')}</span><b>${sel.length}</b><span>${t('Ø {p} pro Verkauf',{p:eur0(sel.length?rev/sel.length:0)})}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Rabatte gesamt')}</span><b>${eur0(disc)}</b><span>${t('{p} % vom Listenpreis',{p:list>0?(disc/list*100).toLocaleString(LOC(),{maximumFractionDigits:1}):'0'})}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Bezahlt')}</span><b>${eur0(dep)}</b><span>${t('offen: {p}',{p:eur0(rest)})}</span></div>
+    ${(()=>{/* Rohertrag: nur Positionen mit bekanntem Einkaufspreis */let ek=0,vk=0,n=0,all=0;sel.forEach(s=>s.items.forEach(i=>{all++;if(i.cost!=null){n++;ek+=i.cost*i.qty;vk+=i.net}}));
+      return `<div class="kpi"><span class="eyebrow">${t('Rohertrag')}</span><b>${eur0(vk-ek)}</b><span>${t('Einkauf {e} · {n} von {a} Positionen',{e:eur0(ek),n,a:all})}</span></div>`})()}
+   </div>
+   <div class="two">
+    <div class="box"><h3>${t('Umsatz pro Monat {y}',{y:ui.year})}</h3>
+     ${max>0?`<div class="chart num" role="img" aria-label="${t('Monatsumsatz {y}',{y:ui.year})}">
+       <div class="gl" style="top:18px"><span>${eur0(nice)}</span></div>
+       ${per.map((v,i)=>`<button class="cb ${+ui.month===i+1||ui.month==='all'?'sel':''}" data-act="pickMonth" data-k="${i+1}" aria-label="${ML[i]}: ${eur0(v)}"><span class="tip">${ML[i]}: ${eur0(v)}</span><i style="height:${nice?v/nice*100:0}%"></i></button>`).join('')}
+     </div><div class="months">${MONTHS().map(m=>`<span>${m}</span>`).join('')}</div><span class="hint">${t('Balken antippen, um den Monat zu filtern.')}</span>`:`<div class="empty">${t('Noch keine Verkäufe in {y}. Sobald ein Verkauf abgeschlossen wird, erscheint er hier.',{y:ui.year})}</div>`}
+    </div>
+    <div class="box"><h3>${t('Nach Verkäufer')}</h3>
+     ${Object.keys(sellers).length?`<div class="tw"><table class="num"><thead><tr><th>${t('Verkäufer')}</th><th class="r">${t('Verkäufe')}</th><th class="r">${t('Umsatz')}</th><th class="r">${t('Rabatte')}</th></tr></thead><tbody>
+     ${Object.entries(sellers).sort((a,b)=>b[1].rev-a[1].rev).map(([n,v])=>`<tr><td>${esc(n)}</td><td class="r">${v.n}</td><td class="r">${eur0(v.rev)}</td><td class="r">${eur0(v.disc)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0">${t('Keine Daten im Zeitraum.')}</p>`}
+     ${top.length?`<h3 style="margin-top:6px">${t('Meistverkauft')}</h3><div class="tw"><table class="num"><thead><tr><th>${t('Produkt')}</th><th class="r">${t('Stück')}</th><th class="r">${t('Umsatz')}</th></tr></thead><tbody>${top.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="r">${v.q}</td><td class="r">${eur0(v.rev)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    </div>
+   </div>
+   <div class="box"><h3>${t('Verkäufe · {p}',{p:esc(period)})}</h3>
+    ${sel.length?`<div class="tw"><table class="num"><thead><tr><th>${t('Datum')}</th><th>${t('Verkäufer')}</th><th>${t('Kunde')}</th><th>${t('Artikel')}</th><th class="r">${t('Rabatt')}</th><th class="r">${t('Gesamt')}</th><th class="r">${t('Bezahlt')}</th><th class="r">${t('Offen')}</th><th></th></tr></thead><tbody>
+    ${sel.map(s=>`<tr><td>${fmtD(s.date)}</td><td>${esc(s.sellerName)}</td><td>${esc(s.customer||'—')}</td><td>${s.items.map(i=>`${i.qty}× ${esc(i.name)}`).join('<br>')}</td><td class="r">${eur(s.discount)}</td><td class="r"><b>${eur(s.total)}</b></td><td class="r">${eur(paidOf(s))}</td><td class="r">${restOf(s)>0.005?`<span style="color:var(--warn);font-weight:700">${eur(restOf(s))}</span>`:'—'}</td>
+      <td class="r" style="white-space:nowrap"><button class="btn sm ${ui.openSales.has(s.id)?'primary':''}" data-act="toggleSale" data-k="${s.id}" aria-expanded="${ui.openSales.has(s.id)}">${ui.openSales.has(s.id)?t('Details ausblenden'):t('Details anzeigen')}</button> <button class="btn sm" data-act="saleDetail" data-k="${s.id}">${t('Beleg')}</button> <button class="btn sm danger" data-act="saleStorno" data-k="${s.id}">${t('Storno')}</button></td></tr>
+      ${ui.openSales.has(s.id)?`<tr class="det"><td colspan="9"><div class="sb">${saleBody(s)}</div></td></tr>`:''}`).join('')}
+    </tbody></table></div>`:`<div class="empty">${t('Keine Verkäufe im gewählten Zeitraum.')}</div>`}
+   </div>`;
+}
+
+/* ---------- Verkäufe: Zahlungen, Status, Verlauf ---------- */
+const STATUS=['Bestellt','Lieferbereit','Geliefert','Abgeholt','Reklamation'];
+/* Reihenfolge nach Ablauf: laufende Aufträge oben, erledigte unten */
+const STATUS_ORDER=[['','Neu (ohne Status)'],['Bestellt','Bestellt'],['Lieferbereit','Lieferbereit'],['Reklamation','Reklamation'],['Geliefert','Geliefert'],['Abgeholt','Abgeholt']];
+const stLabel=(k,l)=>k?tv(k):t(l);
+/* erledigt = geliefert/abgeholt und nichts mehr offen → darf ins Archiv */
+const saleDone=s=>['Geliefert','Abgeholt'].includes(statusOf(s))&&restOf(s)<=0.005;
+async function archiveSale(id,on){await api('POST','/api/sales/'+encodeURIComponent(id)+'/archive',{archived:on});await refresh(['sales','events'])}
+const evFor=id=>D.events.filter(e=>e.saleId===id);
+const paidOf=s=>(+s.deposit||0)+evFor(s.id).filter(e=>e.type==='pay').reduce((a,e)=>a+(+e.amount||0),0);
+/* Anzahlung = beim Verkauf erfasst + später als Anzahlung markierte Zahlungen; Zahlungen = alle übrigen */
+const depositOf=s=>(+s.deposit||0)+evFor(s.id).filter(e=>e.type==='pay'&&e.deposit).reduce((a,e)=>a+(+e.amount||0),0);
+const paymentsOf=s=>evFor(s.id).filter(e=>e.type==='pay'&&!e.deposit).reduce((a,e)=>a+(+e.amount||0),0);
+const restOf=s=>(+s.total||0)-paidOf(s);
+const statusOf=s=>{const e=evFor(s.id).find(e=>e.type==='status');return e?e.status:null};
+const stChip=stt=>`<span class="st ${stt==='Geliefert'||stt==='Abgeholt'?'done':stt==='Reklamation'?'no':'info'}">${esc(tv(stt))}</span>`;
+const fmtDT=iso=>{const d=new Date(iso);return d.toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})};
+function evText(e){
+  const note=e.note?` – ${esc(e.note)}`:'';
+  if(e.type==='pay')return t(+e.amount<0?'Rückerstattung {p} ({m}) erfasst':e.deposit?'Anzahlung {p} ({m}) erfasst':'Zahlung {p} ({m}) erfasst',{p:`<b>${eur(Math.abs(+e.amount))}</b>`,m:esc(tv(e.method))})+note;
+  if(e.type==='status')return t('Status auf {s} gesetzt',{s:`<b>${esc(tv(e.status))}</b>`})+note;
+  if(e.type==='note')return t('Notiz: {n}',{n:esc(e.note)});
+  if(e.type==='edit'){
+    const c=e.ch;if(!c)return t('Verkauf geändert: {x}',{x:esc(e.text||'')});
+    const parts=[];
+    if(c.total)parts.push(t('Gesamt {a} → {b}',{a:eur(c.total[0]),b:eur(c.total[1])}));
+    if(c.items)parts.push(t('Artikel: {x}',{x:esc(c.items)}));
+    if(c.customer)parts.push(t('Kunde: {x}',{x:esc(c.customer)}));
+    if(c.deposit)parts.push(t('Anzahlung {a} → {b}',{a:eur(c.deposit[0]),b:eur(c.deposit[1])}));
+    return t('Verkauf geändert: {x}',{x:parts.join(' · ')||t('Details angepasst')});
+  }
+  if(e.type==='contact')return esc(t(e.text||'Kundendaten gespeichert'));
+  if(e.type==='archive')return e.text==='archiviert'?t('Verkauf archiviert'):t('Verkauf aus dem Archiv geholt');
+  return esc(e.text||'');
+}
+function salesView(){
+  const q=(ui.sq||'').toLowerCase(),f=ui.sf||'all',fs=ui.sst||'all';
+  let list=D.sales.filter(s=>!q||(s.customer||'').toLowerCase().includes(q)||contactLines(s.contact).join(' ').toLowerCase().includes(q)||s.items.some(i=>i.name.toLowerCase().includes(q))||(s.sellerName||'').toLowerCase().includes(q));
+  if(f==='mine')list=list.filter(s=>s.sellerId===(ses.sellerId||'admin'));
+  if(f==='open')list=list.filter(s=>restOf(s)>0.005);
+  // Archiv: erledigte Verkäufe stehen nur unter „Archiv“
+  list=list.filter(s=>f==='archiv'?!!s.archivedAt:!s.archivedAt);
+  const doneOpen=D.sales.filter(s=>!s.archivedAt&&saleDone(s));
+  if(fs==='none')list=list.filter(s=>!statusOf(s));
+  else if(fs!=='all')list=list.filter(s=>statusOf(s)===fs);
+  const open=D.sales.filter(s=>restOf(s)>0.005),openSum=open.reduce((a,s)=>a+restOf(s),0);
+  /* Sortierung: innerhalb jeder Gruppe immer die aktuellsten zuerst */
+  const so=ui.ssort||'date',newest=(a,b)=>a.date<b.date?1:-1;
+  let groups;
+  if(so==='open')groups=[
+    [t('Geld ausständig'),list.filter(s=>restOf(s)>0.005).sort((a,b)=>restOf(b)-restOf(a)||newest(a,b))],
+    [t('Bezahlt|status'),list.filter(s=>restOf(s)<=0.005).sort(newest)]];
+  else if(so==='status')groups=STATUS_ORDER.map(([k,l])=>[stLabel(k,l),list.filter(s=>(statusOf(s)||'')===k).sort(newest)]);
+  else groups=[[null,list.slice().sort(so==='old'?(a,b)=>-newest(a,b):so==='total'?(a,b)=>(+b.total||0)-(+a.total||0)||newest(a,b):newest)]];
+  groups=groups.filter(g=>g[1].length);
+  let shown=0;
+  const body=groups.map(([label,arr])=>{const part=arr.slice(0,Math.max(0,200-shown));shown+=part.length;if(!part.length)return '';
+    const sumOpen=arr.reduce((a,s)=>a+Math.max(0,restOf(s)),0);
+    return (label?`<div class="grp"><b>${esc(label)}</b><span>${t(arr.length>1?'{n} Verkäufe':'{n} Verkauf',{n:arr.length})}${sumOpen>0.005?t(' · offen {p}',{p:eur(sumOpen)}):''}</span></div>`:'')+part.map(saleCard).join('')}).join('');
+  const today=D.sales.filter(s=>new Date(s.date).toDateString()===new Date().toDateString());
+  return `<div class="panelhead"><h2>${t('Verkäufe')}</h2>
+    <input class="search" id="sq" type="search" placeholder="${t('Kunde, Produkt, Verkäufer …')}" aria-label="${t('Verkäufe durchsuchen')}" value="${esc(ui.sq||'')}">
+    <span class="seg">${[['all','Alle'],['mine','Meine'],['open','Offen|filter'],['archiv','Archiv']].map(([k,l])=>`<button data-act="sf" data-k="${k}" aria-pressed="${f===k}" style="padding:0 14px">${t(l)}${k==='archiv'?` (${D.sales.filter(s=>s.archivedAt).length})`:''}</button>`).join('')}</span>
+    ${f!=='archiv'&&doneOpen.length?`<button class="btn sm" data-act="archiveDone">${t('Erledigte archivieren ({n})',{n:doneOpen.length})}</button>`:''}</div>
+   ${f==='archiv'?`<p class="note">${t('Hier stehen gelieferte und vollständig bezahlte Verkäufe. In der Auswertung zählen sie weiterhin mit.')}</p>`:''}
+   <div class="filters">
+    <label>${t('Sortieren')}<select class="field" id="f_ssort">${[['date','Aktuellste zuerst'],['open','Geld ausständig zuerst'],['status','Nach Status'],['total','Höchster Betrag'],['old','Älteste zuerst']].map(([k,l])=>`<option value="${k}" ${so===k?'selected':''}>${t(l)}</option>`).join('')}</select></label>
+    <label>${t('Status')}<select class="field" id="f_sst"><option value="all">${t('Jeder Status')}</option>${STATUS_ORDER.map(([k,l])=>`<option value="${k||'none'}" ${fs===(k||'none')?'selected':''}>${stLabel(k,l)}</option>`).join('')}</select></label>
+   </div>
+   <div class="kpis num"><div class="kpi"><span class="eyebrow">${t('Offene Beträge')}</span><b>${eur0(openSum)}</b><span>${t('{n} Verkäufe nicht voll bezahlt',{n:open.length})}</span></div>
+    <div class="kpi"><span class="eyebrow">${t('Heute verkauft')}</span><b>${eur0(today.reduce((a,s)=>a+(+s.total||0),0))}</b><span>${t(today.length===1?'{n} Verkauf':'{n} Verkäufe',{n:today.length})}</span></div></div>
+   <div class="sl">${list.length?body+(list.length>200?`<p class="note">${t('{n} ältere Verkäufe ausgeblendet – Suche oder Filter verwenden.',{n:list.length-200})}</p>`:''):`<div class="empty">${D.sales.length?t('Keine Verkäufe für diesen Filter.'):t('Noch keine Verkäufe. Abgeschlossene Verkäufe erscheinen hier für alle Verkäufer.')}</div>`}</div>`;
+}
+function saleCard(s){
+  const rest=restOf(s),stt=statusOf(s),isOpen=ui.openSales.has(s.id);
+  const ev=evFor(s.id);
+  return `<article class="sc">
+   <button class="sh" data-act="toggleSale" data-k="${s.id}" aria-expanded="${isOpen}">
+    <span><span class="t">${esc(s.customer||t('Ohne Kundenname'))}</span><br><span class="m">${fmtDT(s.date)} · ${esc(s.sellerName)} · ${s.items.map(i=>`${i.qty}× ${esc(i.name)}`).join(', ')}</span></span>
+    <span class="amt num">${eur(s.total)}</span>
+    <span class="m">${ev.length?t(ev.length>1?'{n} Änderungen · zuletzt {by}, {at}':'{n} Änderung · zuletzt {by}, {at}',{n:ev.length,by:esc(ev[0].by),at:fmtDT(ev[0].at)}):t('Noch keine Änderungen')}</span>
+    <span class="chips2">${s.archivedAt?`<span class="st done">${t('Archiviert')}</span>`:''}${stt?stChip(stt):''}${rest>0.005?`<span class="st no num">${t('Offen {p}',{p:eur(rest)})}</span>`:rest<-0.005?`<span class="st part num">${t('Überzahlt {p}',{p:eur(-rest)})}</span>`:`<span class="st ok">${t('Bezahlt|status')}</span>`}</span>
+   </button>
+   ${isOpen?`<div class="sb">${saleBody(s)}</div>`:''}
+  </article>`;
+}
+/* Detailbereich eines Verkaufs – in „Verkäufe“ und in der Auswertung verwendet */
+function saleBody(s){
+  const paid=paidOf(s),rest=restOf(s),stt=statusOf(s),ev=evFor(s.id);
+  const pct=s.total>0?Math.min(100,Math.max(0,paid/s.total*100)):100;
+  return `
+    <div class="paybar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <div class="money num"><div><span>${t('Status')}</span><b>${stt?stChip(stt):`<span class="st info">${t('Neu')}</span>`}</b></div><div><span>${t('Gesamt')}</span><b>${eur(s.total)}</b></div><div><span>${t('Anzahlung')}</span><b>${eur(depositOf(s))}</b><small class="hint">${depositOf(s)>0?(+s.deposit>0?esc(tv(s.payment)):''):t('keine')}</small></div><div><span>${t('Zahlungen')}</span><b>${eur(paymentsOf(s))}</b></div><div><span>${t('Bezahlt gesamt')}</span><b style="color:var(--ok)">${eur(paid)}</b></div><div><span>${t('Offen')}</span><b style="color:${rest>0.005?'var(--warn)':'var(--fg)'}">${eur(Math.max(0,rest))}</b></div><div><span>${t('Rabatt')}</span><b>${eur(s.discount)}</b></div></div>
+    <div class="acts2"><button class="btn primary sm" data-act="payModal" data-k="${s.id}">${t('+ Zahlung erfassen')}</button><button class="btn sm" data-act="statusModal" data-k="${s.id}">${t('Status ändern')}</button><button class="btn sm" data-act="noteModal" data-k="${s.id}">${t('Notiz')}</button><button class="btn sm" data-act="contactModal" data-k="${s.id}">${s.contact?t('Kundendaten bearbeiten'):t('+ Kundendaten')}</button><button class="btn sm" data-act="editSale" data-k="${s.id}">${editing?.id===s.id?t('Weiter bearbeiten'):t('Verkauf ändern')}</button><button class="btn sm ghost" data-act="saleDetail" data-k="${s.id}">${t('Beleg')}</button>${s.archivedAt?`<button class="btn sm" data-act="unarchive" data-k="${s.id}">${t('Aus dem Archiv holen')}</button>`:saleDone(s)?`<button class="btn sm" data-act="archive" data-k="${s.id}">${t('Archivieren')}</button>`:''}${ses.role==='admin'?`<button class="btn sm ghost danger" data-act="saleStorno" data-k="${s.id}">${t('Storno')}</button>`:''}</div>
+    ${s.contact?`<div class="cust"><div><span class="eyebrow">${t('Kunde')}</span><div>${contactLines(s.contact).map((l,i)=>i?esc(l):`<b>${esc(l)}</b>`).join('<br>')}</div></div>
+      ${s.contact.phone?`<a class="btn sm" href="tel:${esc(s.contact.phone.replace(/[^\d+]/g,''))}">${t('Anrufen')}</a>`:''}</div>`
+     :`<p class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${t('Noch keine Kundendaten (Name, Adresse, Telefon).')} <button class="btn sm primary" data-act="contactModal" data-k="${s.id}">${t('Daten hinzufügen')}</button></p>`}
+    <div class="tw"><table class="num"><thead><tr><th>${t('Artikel')}</th><th class="r">${t('Menge')}</th><th class="r">${t('Rabatt')}</th><th class="r">${t('Betrag')}</th></tr></thead><tbody>
+     ${s.items.map(i=>`<tr><td>${esc(i.name)}<br><span class="hint">${esc([i.sku?t('Art.-Nr. {x}',{x:i.sku}):'',tv(i.color),...(i.opts||[]).map(tOpt),...(i.extras||[]).map(x=>'+ '+x)].filter(Boolean).join(' · '))}${i.note?`<br><i>${esc(i.note)}</i>`:''}</span></td><td class="r">${i.qty}</td><td class="r">${i.disc>0?i.disc+' %':'—'}</td><td class="r">${eur(i.net)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">${t('Verlauf')}</div>
+     <ol class="log">${ev.slice().reverse().map(e=>`<li class="${e.type==='pay'?'pay':''}"><div>${evText(e)}<div class="w"><b>${esc(e.by)}</b> · ${fmtDT(e.at)}</div></div></li>`).join('')}
+      <li class="pay"><div>${t('Verkauf abgeschlossen{x}',{x:+s.deposit>0?t(' · Anzahlung {p} ({m})',{p:`<b>${eur(s.deposit)}</b>`,m:esc(tv(s.payment))}):''})}<div class="w"><b>${esc(s.sellerName)}</b> · ${fmtDT(s.date)}</div></div></li>
+     </ol></div>`;
+}
+function payModal(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;const rest=Math.max(0,restOf(s));
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Zahlung erfassen')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('Zahlung erfassen')}</h2><p class="desc">${t('{c} · offen {p}',{c:esc(s.customer||t('Ohne Kundenname')),p:eur(rest)})}</p></div>
+   <form class="form" id="payForm" data-k="${id}">
+    <div class="frow"><label>${t('Betrag €')} <input class="field num" id="pay_amt" inputmode="decimal" required value="${rest>0?rest.toFixed(2).replace('.',','):''}"><span class="hint">${t('Negativer Betrag = Rückerstattung')}</span></label>
+    <label>${t('Zahlungsart')} <select class="field" id="pay_m">${PAYMENTS.map(x=>`<option value="${x}">${tv(x)}</option>`).join('')}</select></label></div>
+    <label class="toggle" style="flex-direction:row;font-weight:600"><div><b>${t('Ist eine Anzahlung')}</b><span class="hint">${t('Häkchen setzen, wenn der Kunde eine Anzahlung leistet. Ohne Häkchen ist es eine normale Zahlung.')}</span></div>
+      <span class="sw2"><input type="checkbox" id="pay_dep" aria-label="${t('Ist eine Anzahlung')}"><span></span></span></label>
+    <label>${t('Notiz')} <input class="field" id="pay_note" placeholder="${t('z. B. Restzahlung bei Lieferung')}"></label>
+    <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Zahlung speichern')}</button></div></form></div></div>`);
+  $('#pay_amt').focus();
+}
+function statusModal(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;const cur=statusOf(s);
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Status ändern')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('Status ändern')}</h2><p class="desc">${esc(s.customer||t('Ohne Kundenname'))}</p></div>
+   <form class="form" id="statusForm" data-k="${id}"><div class="chips">${STATUS.map(x=>`<button type="button" class="chip" data-act="pickStatus" data-k="${x}" aria-pressed="${x===cur}">${tv(x)}</button>`).join('')}</div>
+    <label>${t('Notiz')} <input class="field" id="st_note" placeholder="${t('z. B. Liefertermin 14.10.')}"></label>
+    <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Speichern')}</button></div></form></div></div>`);
+}
+const contactLines=c=>c?[[c.first,c.last].filter(Boolean).join(' '),c.street,[[c.zip,c.city].filter(Boolean).join(' '),c.country].filter(Boolean).join(', '),c.phone?t('Tel. ')+c.phone:'',c.email].filter(Boolean):[];
+function contactModal(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;
+  const c=s.contact||{};
+  /* ohne gespeicherte Daten: Namen aus dem Kundenfeld vorschlagen */
+  const guess=!s.contact&&s.customer&&!/\d/.test(s.customer)?s.customer.trim().split(/\s+/):[];
+  const f=k=>esc(c[k]??(k==='first'?guess.slice(0,-1).join(' ')||guess[0]||'':k==='last'&&guess.length>1?guess[guess.length-1]:''));
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Kundendaten')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('Kundendaten')}</h2><p class="desc">${fmtDT(s.date)} · ${eur(s.total)} · ${s.items.map(i=>`${i.qty}× ${esc(i.name)}`).join(', ')}</p></div>
+   <form class="form" id="contactForm" data-k="${id}">
+    <div class="frow"><label>${t('Vorname')} <input class="field" id="ct_first" autocomplete="off" value="${f('first')}"></label><label>${t('Nachname')} <input class="field" id="ct_last" autocomplete="off" value="${f('last')}"></label></div>
+    <label>${t('Straße & Hausnummer')} <input class="field" id="ct_street" autocomplete="off" value="${f('street')}" placeholder="${t('z. B. Hauptstraße 12/3')}"></label>
+    <div class="frow"><label style="flex:0 1 110px">${t('PLZ')} <input class="field" id="ct_zip" inputmode="numeric" autocomplete="off" value="${f('zip')}"></label><label style="flex:2 1 180px">${t('Ort')} <input class="field" id="ct_city" autocomplete="off" value="${f('city')}"></label><label style="flex:1 1 140px">${t('Land')} <input class="field" id="ct_country" autocomplete="off" value="${s.contact?f('country'):'Österreich'}"></label></div>
+    <div class="frow"><label>${t('Telefon')} <input class="field" id="ct_phone" type="tel" autocomplete="off" value="${f('phone')}"></label><label><span>${t('E-Mail')} <span class="hint">${t('(optional)')}</span></span><input class="field" id="ct_email" type="email" autocomplete="off" value="${f('email')}"></label></div>
+    <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Speichern')}</button></div></form></div></div>`);
+  $('#ct_first').focus();
+}
+function noteModal(id){
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Notiz')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('Notiz hinzufügen')}</h2></div>
+   <form class="form" id="noteForm" data-k="${id}"><label>${t('Notiz')} <textarea id="nt_text" required placeholder="${t('z. B. Kunde ruft nächste Woche wegen Liefertermin an')}"></textarea></label>
+   <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Speichern')}</button></div></form></div></div>`);
+  $('#nt_text').focus();
+}
+
+/* ---------- Benutzer (Admin) ---------- */
+function usersView(){
+  const st=S();
+  return `<div class="panelhead"><h2>${t('Benutzer & Passwörter')}</h2></div>
+   <div class="two">
+    <div class="box"><h3>${t('Verkäufer')}</h3>
+     <div>${(st.sellers||[]).map(s=>`<div class="urow"><b>${esc(s.name)}</b><button class="btn sm" data-act="pinSeller" data-k="${s.id}">${t('PIN ändern')}</button><button class="btn sm danger" data-act="delSeller" data-k="${s.id}">${t('Entfernen')}</button></div>`).join('')||`<p class="muted">${t('Noch keine Verkäufer.')}</p>`}</div>
+     <form class="form" id="addSellerForm" style="border-top:1px solid var(--line);padding-top:12px">
+      <div class="frow"><label>${t('Name')} <input class="field" id="ns_name" required placeholder="${t('z. B. Lisa')}"></label><label>${t('PIN')} <input class="field" id="ns_pin" required inputmode="numeric" minlength="4" placeholder="${t('mind. 4 Ziffern')}"></label></div>
+      <button class="btn primary" style="align-self:flex-start">${t('Verkäufer anlegen')}</button></form>
+    </div>
+    <div class="box"><h3>${t('Admin & Lager')}</h3>
+     <form class="form" id="pwForm">
+      <label>${t('Zugang')} <select class="field" id="pw_who"><option value="admin">${t('Admin-Passwort')}</option><option value="lager">${t('Lager-Passwort')}</option></select></label>
+      <label>${t('Neues Passwort')} <input class="field" id="pw_new" type="password" required minlength="4" autocomplete="new-password"></label>
+      <label>${t('Wiederholen')} <input class="field" id="pw_rep" type="password" required minlength="4" autocomplete="new-password"></label>
+      <button class="btn primary" style="align-self:flex-start">${t('Passwort ändern')}</button></form>
+     <p class="note">${t('Passwörter und PINs werden verschlüsselt auf dem Server geprüft. Nach einer Änderung müssen sich Geräte mit diesem Zugang neu anmelden.')}</p>
+    </div>
+   </div>`;
+}
+function openPin(id){
+  const s=(S().sellers||[]).find(x=>x.id===id);if(!s)return;
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('PIN ändern')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('PIN für {n}',{n:esc(s.name)})}</h2></div>
+   <form class="form" id="pinForm" data-k="${id}"><label>${t('Neue PIN')} <input class="field" id="pin_new" inputmode="numeric" required minlength="4"></label>
+   <div class="foot"><span style="margin-right:auto"></span><button type="button" class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary">${t('Speichern')}</button></div></form></div></div>`);
+  $('#pin_new').focus();
+}
+
+/* ---------- Optionen (Admin) ---------- */
+function optionsView(){
+  const st=S(),li=esc(tLead(st.leadIn)),lo=esc(tLead(st.leadOut));
+  return `<div class="panelhead"><h2>${t('Optionen')}</h2></div>
+   <div class="two">
+    <div class="box"><h3>${t('Lagerstand & Lieferzeit im Verkauf')}</h3>
+     <div class="toggle"><div><b>${t('Lieferzeit im Warenkorb anzeigen')}</b><span class="hint">${t('Grün „Lagerstand: 3× · jederzeit lieferbar“, sonst „ca. 6–8 Wochen“. Auch im Angebotstext.')}</span></div>
+       <label class="sw2"><input type="checkbox" id="opt_showLead" ${st.showLead?'checked':''} aria-label="${t('Lieferzeit anzeigen')}"><span></span></label></div>
+     <div class="toggle"><div><b>${t('Genaue Stückzahl anzeigen')}</b><span class="hint">${t('Aus: Verkäufer sehen nur „Auf Lager“ statt „3×“.')}</span></div>
+       <label class="sw2"><input type="checkbox" id="opt_showStock" ${st.showStock?'checked':''} aria-label="${t('Stückzahl anzeigen')}"><span></span></label></div>
+     <form class="form" id="optForm">
+      <label>${t('Text, wenn auf Lager')} <input class="field" id="opt_leadIn" value="${esc(st.leadIn)}"></label>
+      <label>${t('Standard-Lieferzeit, wenn nicht auf Lager')} <input class="field" id="opt_leadOut" value="${esc(st.leadOut)}"><span class="hint">${t('Einzelne Produkte können im Lager eine eigene Lieferzeit haben.')}${LANG==='tr'?' '+t('Die Texte „Lieferzeit“ werden auf Türkisch automatisch übersetzt, wenn sie Wochen/Tage enthalten.'):''}</span></label>
+      <label>${t('Firmenname (Kopfzeile & Beleg)')} <input class="field" id="opt_firm" value="${esc(st.firm)}"></label>
+      <label>${t('Firma in der Bestellliste (Excel)')} <input class="field" id="opt_orderFirm" value="${esc(st.orderFirm||'')}" placeholder="${esc(st.firm)}"><span class="hint">${t('z. B. „FIRMA“ – leer = Firmenname')}</span></label>
+      <button class="btn primary" style="align-self:flex-start">${t('Speichern')}</button>
+     </form>
+    </div>
+    <div class="box"><h3>${t('Vorschau')}</h3>
+     <p style="margin:0" class="muted">${t('So sieht der Verkäufer die Lieferzeit im Warenkorb:')}</p>
+     ${st.showLead?`<span class="st ok" style="align-self:flex-start">${st.showStock?t('Lagerstand: {n}× · {lead}',{n:3,lead:li}):t('Auf Lager · {lead}',{lead:li})}</span>
+     <span class="st part" style="align-self:flex-start">${st.showStock?t('Lagerstand: {n}× · {n} sofort, Rest ca. {lead}',{n:1,lead:lo}):t('Teilweise lagernd · Rest ca. {lead}',{lead:lo})}</span>
+     <span class="st no" style="align-self:flex-start">${t('Nicht auf Lager · Lieferzeit ca. {lead}',{lead:lo})}</span>`:`<p class="note">${t('Lieferzeit-Anzeige ist ausgeschaltet.')}</p>`}
+     <p class="note">${t('Alle Daten liegen in der Datenbank auf dem Server: jedes Gerät, das die Seite geöffnet hat, sieht Änderungen sofort.')}</p>
+    </div>
+   </div>
+   ${invoiceBox()}
+   ${backupBox()}`;
+}
+/* ---------- Rechnung / Beleg (Admin, unter Optionen) ---------- */
+function invoiceBox(){
+  const st=S(),v=k=>esc(st[k]??'');
+  return `<div class="box"><h3>${t('Rechnung / Beleg')}</h3>
+   <form class="form" id="invForm">
+    <div class="frow"><label>${t('Firma auf der Rechnung')} <input class="field" id="inv_invCompany" value="${v('invCompany')}" placeholder="${esc(st.firm)}"></label>
+     <label>${t('Telefonnummern')} <input class="field" id="inv_invPhones" value="${v('invPhones')}" placeholder="+00 000 …, +00 000 …"><span class="hint">${t('mehrere mit Komma trennen')}</span></label></div>
+    <div class="frow"><label>IBAN <input class="field" id="inv_invIban" value="${v('invIban')}"></label><label>BIC <input class="field" id="inv_invBic" value="${v('invBic')}"></label></div>
+    <div class="frow"><label>${t('Zahlungsziel (Tage)')} <input class="field num" id="inv_invPayDays" inputmode="numeric" value="${v('invPayDays')}"></label>
+     <label>${t('Zahlungsart in den Positionen')} <input class="field" id="inv_invPayLabel" value="${v('invPayLabel')}" placeholder="Offene Rechnung"></label></div>
+    <label>${t('Text unten (Eigentumsvorbehalt)')} <textarea id="inv_invTerms">${v('invTerms')}</textarea></label>
+    <label>${t('Logo')} <input type="file" id="inv_logo" accept="image/*"><span class="hint">${t('Erscheint oben in der Mitte der Rechnung. Ohne Logo wird der Firmenname geschrieben.')}</span></label>
+    ${st.logoUrl?`<div class="row"><img src="${st.logoUrl}" alt="Logo" style="max-height:70px;max-width:220px;background:#fff;border-radius:8px;padding:4px"><button type="button" class="btn sm danger" data-act="logoDel">${t('Logo entfernen')}</button></div>`:''}
+    <button class="btn primary" style="align-self:flex-start">${t('Speichern')}</button>
+   </form></div>`;
+}
+function readLogo(file){
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const s=Math.min(1,600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    try{await putSettings({logo:cv.toDataURL('image/png')});toast(t('Logo gespeichert'))}catch(e){}};im.src=r.result};r.readAsDataURL(file);
+}
+/* ---------- Datensicherung (Admin, unter Optionen) ---------- */
+const fmtSize=b=>b>=1048576?(b/1048576).toLocaleString(LOC(),{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024))+' KB';
+async function loadBackup(){ui.bkLoading=true;try{ui.bk=await api('GET','/api/backup',undefined,true)}catch(e){ui.bk={failed:true}}ui.bkLoading=false;if(view==='optionen')render()}
+function backupBox(){
+  if(!ui.bk){if(!ui.bkLoading)loadBackup();return `<div class="box"><h3>${t('Datensicherung')}</h3><p class="muted" style="margin:0">${t('Wird geladen …')}</p></div>`}
+  if(ui.bk.failed)return `<div class="box"><h3>${t('Datensicherung')}</h3><p class="err">${t('Sicherungs-Infos konnten nicht geladen werden.')}</p></div>`;
+  const b=ui.bk,l=b.last;
+  return `<div class="box"><h3>${t('Datensicherung')}</h3>
+    <div class="money num"><div><span>${t('Datenbank')}</span><b>${fmtSize(b.dbSize)}</b><small class="hint" style="word-break:break-all">${esc(b.dbFile)}</small></div>
+     <div><span>${t('Letzte Sicherung')}</span><b style="color:${l&&!l.error?'var(--ok)':'var(--warn)'}">${l?fmtDT(l.at):t('noch keine')}</b><small class="hint">${l&&l.file?esc(l.file.split(/[\\/]/).pop()):''}</small></div>
+     <div><span>${t('Aufbewahrt')}</span><b>${(n=>t(n===1?'{n} Sicherung':'{n} Sicherungen',{n}))(Math.min(b.files.length,b.keep))}</b><small class="hint">${t('die letzten {n}',{n:b.keep})}</small></div></div>
+    ${l&&l.error?`<p class="note" style="background:var(--warn-soft);color:var(--warn)">${t('Letzte Sicherung in den gewählten Ordner fehlgeschlagen: {e}',{e:esc(l.error)})}${l.file?' '+t('Es wurde stattdessen lokal gesichert.'):''}</p>`:''}
+    <form class="form" id="bkForm"><label>${t('Backup-Ordner')} <input class="field" id="bk_dir" value="${esc(b.custom?b.dir:'')}" placeholder="${esc(b.defaultDir)}">
+      <span class="hint">${t('Leer lassen = Standardordner auf diesem PC. Tipp: einen Ordner in OneDrive, Google Drive oder auf einem NAS wählen – dann liegt jede Sicherung automatisch auch außer Haus.')}</span></label>
+      <div class="acts2"><button class="btn sm">${t('Ordner speichern')}</button><button type="button" class="btn sm primary" data-act="bkNow">${t('Jetzt sichern')}</button><button type="button" class="btn sm" data-act="bkDownload">${t('Herunterladen')}</button></div></form>
+    <p class="hint" style="margin:0">${t('Gesichert wird automatisch einmal täglich. Enthalten ist alles: Produkte, Fotos, Lager, Kunden, Verkäufe, Zahlungen, Verlauf, Benutzer und Einstellungen.')}</p>
+    ${b.files.length?`<div class="tw"><table class="num"><thead><tr><th>${t('Datei')}</th><th>${t('Erstellt')}</th><th class="r">${t('Größe')}</th></tr></thead><tbody>${b.files.map(f=>`<tr><td>${esc(f.name)}</td><td>${fmtDT(f.at)}</td><td class="r">${fmtSize(f.size)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  </div>`;
+}
+/* ---------- Bestellliste (Admin): eine Zeile je verkaufter Position, wie die Excel-Datei ---------- */
+async function loadOrders(){ui.oLoading=true;try{ui.orders=await api('GET','/api/orders',undefined,true)}catch(e){ui.orders=[]}ui.oLoading=false;if(view==='bestellung')render()}
+function ordersView(){
+  if(!ui.orders){if(!ui.oLoading)loadOrders();return `<div class="panelhead"><h2>${t('Bestellliste')}</h2></div><p class="muted">${t('Wird geladen …')}</p>`}
+  const q=(ui.oq||'').toLowerCase(),showC=ui.oCancelled===true;
+  const of=ui.oKind||'all',isM=r=>/matratze|yatak|mattress/i.test(`${r.product} ${r.model}`);
+  const rows=ui.orders.filter(r=>(showC||!r.cancelledAt)&&(of==='all'||(of==='m')===isM(r))&&(!q||[r.product,r.model,r.color,r.category,r.customer,r.seller,r.city,r.sku,r.note].join(' ').toLowerCase().includes(q)));
+  const nC=ui.orders.filter(r=>r.cancelledAt).length;
+  return `<div class="panelhead"><h2>${t('Bestellliste')}</h2>
+    <input class="search" id="oq" type="search" placeholder="${t('Kunde, Modell, Farbe …')}" aria-label="${t('Bestellliste durchsuchen')}" value="${esc(ui.oq||'')}">
+    <span class="seg">${[['all','Alle'],['f','Möbel'],['m','Matratzen']].map(([k,l])=>`<button data-act="oKind" data-k="${k}" aria-pressed="${of===k}" style="padding:0 14px">${t(l)}</button>`).join('')}</span>
+    <button class="btn sm ${showC?'':'primary'}" data-act="oShowCancelled">${showC?t('Stornierte ausblenden'):t('Stornierte anzeigen')} (${nC})</button>
+    <button class="btn primary" data-act="ordersXlsx">${t('Excel herunterladen')}</button></div>
+   <p class="hint" style="margin:0">${t('Wird bei jedem Verkauf automatisch ergänzt. Stornierte Verkäufe kommen nicht in die Excel-Datei. Matratzen stehen dort auf einem eigenen Blatt.')}</p>
+   ${rows.length?`<div class="box" style="padding:0"><div class="tw"><table class="num otab"><thead><tr>${['Firma','Satıcı','Ürün','Model','Renk','Kategori','Adet','Şehir','Ülke','Müşteri İsmi','Sp Tarih','Açıklama','Ürün Kodu'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(r=>`<tr class="${r.cancelledAt?'storno':''}"><td>${esc(r.firm)}</td><td>${esc(r.seller)}</td><td>${esc(r.product)}</td><td>${esc(r.model)}</td><td>${esc(r.color)}</td><td>${esc(r.category)}</td><td class="r">${r.qty}</td><td>${esc(r.city)}</td><td>${esc(r.country)}</td><td>${esc(r.customer)}</td><td>${fmtD(r.date)}</td><td>${esc(r.note)}${r.cancelledAt?`${r.note?' · ':''}<b>${t('STORNIERT')} ${fmtD(r.cancelledAt)}</b>`:''}</td><td>${esc(r.sku)}</td></tr>`).join('')}
+   </tbody></table></div></div>`:`<div class="empty">${ui.orders.length?t('Nichts gefunden.'):t('Noch keine Bestellungen. Sobald ein Verkauf abgeschlossen wird, erscheint er hier.')}</div>`}`;
+}
+async function ordersDownload(btn){
+  btn.disabled=true;
+  try{
+    const r=await fetch('/api/orders.xlsx',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error();
+    const name=(/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'')||[])[1]||'Bestellliste.xlsx';
+    const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }catch(e){toast(t('Herunterladen fehlgeschlagen.'))}
+  btn.disabled=false;
+}
+async function backupDownload(btn){
+  btn.disabled=true;
+  try{
+    const r=await fetch('/api/backup/download',{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw new Error();
+    const name=(/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'')||[])[1]||'moebel-backup.sqlite';
+    const url=URL.createObjectURL(await r.blob()),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }catch(e){toast(t('Herunterladen fehlgeschlagen.'))}
+  btn.disabled=false;
+}
+
+/* ---------- Beleg / Storno ---------- */
+/* ---------- Rechnung / Beleg zum Drucken (A4) ---------- */
+/* Beschreibung je Position: „Bett Modell Maße 180x200 · Farbe …“, „Sofa Modell 3-Sitzer …“, sonst Produktname + Ausführung */
+function invoiceDesc(l){
+  const variant=(l.opts||[]).map(o=>o.split(': ').slice(1).join(': '))[0]||'',others=(l.opts||[]).slice(1);
+  const sizeShort=variant.split(' · ')[0].replace(/ × /g,'x');
+  let d;
+  if(/Boxspringbett-Set$/.test(l.name))d=`Bett ${l.name.replace(/ Boxspringbett-Set$/,'')} Maße ${sizeShort}`;
+  else if(/Sofa-Set$/.test(l.name))d=`Sofa ${l.name.replace(/ Sofa-Set$/,'')} ${variant}`;
+  else if(/^\d{2,3}x\d{3}$/.test(sizeShort))d=`${l.name} Maße ${sizeShort}`;
+  else d=variant?`${l.name} ${variant}`:l.name;
+  const parts=[d];
+  if(l.color&&l.color!=='Standard')parts.push('Farbe '+l.color);
+  others.forEach(o=>parts.push(o));
+  if(l.extras&&l.extras.length)parts.push('+ '+l.extras.join(', '));
+  return (l.qty>1?`${l.qty}x `:'')+parts.join(' · ');
+}
+function invoiceHTML(s){
+  const st=S(),c=s.contact||{},E=v=>esc(v??''),dt=d=>new Date(d).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const money=n=>new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(n||0);
+  const due=new Date(new Date(s.date).getTime()+(+st.invPayDays||0)*864e5);
+  // Spalten: Betrag (Ware, Rabatt und Zahlungen als Minus) · Anzahlung · Gesamt (laufender offener Stand)
+  const rows=[];let bal=0;
+  const add=(date,pay,desc,amount,paid)=>{bal+=amount-paid;rows.push({date,pay,desc,amount,paid,bal})};
+  // Artikel zum Listenpreis, Rabatte jeweils als eigene Zeile mit Zahlungsart „Rabatt“
+  s.items.forEach(l=>{
+    add(s.date,st.invPayLabel||'Offene Rechnung',invoiceDesc(l)+(l.note?`\n${l.note}`:''),l.list,0);
+    if(l.list-l.net>0.005)add(s.date,'Rabatt',`${l.disc} % auf ${invoiceDesc({...l,qty:1,color:'Standard',extras:[],opts:(l.opts||[]).slice(0,1)})}`,-(l.list-l.net),0);
+  });
+  if(s.orderDisc>0)add(s.date,'Rabatt',`Gesamtrabatt${s.discLabel?' ('+s.discLabel+')':''}`,-s.orderDisc,0);
+  if(s.delivery>0)add(s.date,st.invPayLabel||'Offene Rechnung','Lieferung & Montage',s.delivery,0);
+  if(+s.deposit>0)add(s.date,s.payment,'Anzahlung',0,+s.deposit);
+  evFor(s.id).filter(e=>e.type==='pay').slice().reverse().forEach(e=>{
+    const d=(+e.amount<0?'Rückerstattung':e.deposit?'Anzahlung':'Zahlung')+(e.note?' – '+e.note:'');
+    if(e.deposit)add(e.at,e.method,d,0,+e.amount);else add(e.at,e.method,d,-(+e.amount),0);
+  });
+  const dep=depositOf(s),zahl=paymentsOf(s),rest=restOf(s);
+  const phones=String(st.invPhones||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+  const logo=st.logoUrl?`<img src="${location.origin}${st.logoUrl}" alt="">`:`<div class="txtlogo">☾ ${E(st.firm||'')}</div>`;
+  const nr=s.id.replace(/^v/,'').slice(0,8).toUpperCase();
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Beleg ${E(c.last||s.customer||'')} ${dt(s.date)}</title><style>
+  @page{size:A4;margin:14mm 14mm 16mm}
+  *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#1d1d1d;font-size:10.5pt;background:#fff}
+  .page{max-width:182mm;margin:0 auto;padding:6mm 0;min-height:265mm;display:flex;flex-direction:column}
+  .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px}
+  .phones{font-weight:700;font-size:11.5pt;line-height:1.35}
+  .logo{text-align:center}.logo img{max-height:30mm;max-width:75mm}
+  .txtlogo{font-size:28pt;font-weight:800;color:#2b3a67;letter-spacing:-.5px}
+  .comp{text-align:right;font-weight:700;font-size:12.5pt;line-height:1.4}.comp small{display:block;font-weight:400;font-size:9.5pt;color:#555}
+  .cust{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;margin:9mm 0 4mm}
+  .kv{display:grid;grid-template-columns:30mm 1fr;gap:2px 6px;font-size:11pt}.kv b{font-weight:600}.kv span{font-weight:700}
+  .mit{font-size:11pt;margin-bottom:3mm}.mit b{font-weight:600;margin-right:6mm}
+  table{width:100%;border-collapse:collapse;font-size:10pt}
+  thead th{background:#f1c232;color:#fff;text-align:left;padding:6px 6px;font-weight:600}
+  thead th.r,td.r{text-align:right;white-space:nowrap}
+  tbody td{padding:6px 6px;border-bottom:1px solid #eee;vertical-align:top}
+  td.desc{white-space:pre-line}
+  .sum{margin:6mm 0 0 auto;width:85mm;font-size:12pt}
+  .sum div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #999}.sum div:first-child{border:0;font-weight:700}
+  .sum .open{font-weight:700}
+  .vat{font-size:8.5pt;color:#555;text-align:right;margin-top:2mm}
+  .bank{color:#b03a48;font-weight:700;margin-top:10mm;line-height:1.4}
+  .terms{color:#b03a48;font-weight:600;margin-top:6mm;line-height:1.4;white-space:pre-line}
+  .box{margin-top:auto;margin-bottom:6mm;background:#f1c232;border:1.5px solid #333;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 14mm;font-weight:700;font-size:11.5pt}
+  .box span{display:block;font-weight:600}
+  .foot{display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:2mm;font-size:9pt}
+  @media screen{body{background:#e9e9e9}.page{background:#fff;padding:12mm 14mm;margin:8mm auto;box-shadow:0 2px 12px rgb(0 0 0/.15);max-width:210mm}}
+  </style></head><body><div class="page">
+  <div class="head"><div class="phones">${phones.map(E).join('<br>')}</div><div class="logo">${logo}</div>
+   <div class="comp">${E(st.invCompany||st.firm)}<br>${new Date(s.date).getFullYear()}<small>Beleg Nr. ${nr}<br>vom ${dt(s.date)}</small></div></div>
+  <div class="cust"><div class="kv"><b>Name</b><span>: ${E([c.first,c.last].filter(Boolean).join(' ')||s.customer)}</span>
+     <b>Adresse</b><span>: ${E(c.street||'')}</span><b></b><span>${E([[c.zip,c.city].filter(Boolean).join(' '),c.country].filter(Boolean).join(', '))}</span></div>
+   <div class="kv"><b>Telefon</b><span>: ${E(c.phone||'')}</span><b>Mail</b><span>: ${E(c.email||'')}</span></div></div>
+  <div class="mit"><b>Mitarbeiter</b>${E(s.sellerName)}</div>
+  <table><thead><tr><th>Datum</th><th>Fällig</th><th>Zahlungsart</th><th>Beschreibung</th><th class="r">Betrag</th><th class="r">Anzahlung</th><th class="r">Gesamt</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${dt(r.date)}</td><td>${dt(due)}</td><td>${E(r.pay)}</td><td class="desc">${E(r.desc)}</td><td class="r">${money(r.amount)}</td><td class="r">${money(r.paid)}</td><td class="r">${money(r.bal)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="sum"><div><span>Gesamt</span><span>${money(s.total)}</span></div><div><span>Anzahlung</span><span>${money(dep)}</span></div>${zahl?`<div><span>Zahlungen</span><span>${money(zahl)}</span></div>`:''}<div class="open"><span>Offener Betrag</span><span>${money(Math.max(0,rest))}</span></div></div>
+  <div class="vat">Im Gesamtbetrag sind 20 % MwSt. (${money(s.vat)}) enthalten.</div>
+  ${st.invIban||st.invBic?`<div class="bank">${E(st.invCompany||st.firm)}<br>${st.invIban?'IBAN: '+E(st.invIban)+'<br>':''}${st.invBic?'BIC: '+E(st.invBic):''}</div>`:''}
+  ${st.invTerms?`<div class="terms">${E(st.invTerms)}</div>`:''}
+  <div class="box" style="grid-template-columns:repeat(${zahl?4:3},1fr)"><div><span>Gesamt</span>${money(s.total)}</div><div><span>Anzahlung</span>${money(dep)}</div>${zahl?`<div><span>Zahlungen</span>${money(zahl)}</div>`:''}<div><span>Offener Betrag</span>${money(Math.max(0,rest))}</div></div>
+  <div class="foot"><span>${new Date().toLocaleString('de-AT')}</span><span>Seite 1</span></div>
+  </div></body></html>`;
+}
+function saleDetail(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;
+  modal(`<div class="sheet one inv" role="dialog" aria-modal="true" aria-label="${t('Beleg')}"><div class="panel">
+   <div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${t('Beleg')}</h2></div>
+   <iframe id="invFrame" title="${t('Beleg')}" class="invframe"></iframe>
+   <pre class="offer" id="offerTxt" hidden>${esc(offerText(s,'AUFTRAG'))}</pre>
+   <div class="foot"><button class="btn ghost" data-act="copy" style="margin-right:auto">${t('Text kopieren')}</button><button class="btn ghost" data-act="close">${t('Schließen')}</button><button class="btn primary" data-act="invPrint">${t('Drucken / PDF')}</button></div></div></div>`);
+  $('#invFrame').srcdoc=invoiceHTML(s);
+}
+function saleStorno(id){
+  const s=D.sales.find(x=>x.id===id);if(!s)return;
+  const back=(s.taken||[]).reduce((a,x)=>a+x.qty,0);
+  modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${t('Storno')}"><div class="panel">
+   <div><h2>${t('Verkauf stornieren?')}</h2><p class="desc">${t('{d} · {s} · {p}. Der Verkauf wird gelöscht{x}.',{d:fmtD(s.date),s:esc(s.sellerName),p:eur(s.total),x:back?t(' und {n} Stück kommen zurück ins Lager',{n:back}):''})}</p></div>
+   <div class="foot"><span style="margin-right:auto"></span><button class="btn ghost" data-act="close">${t('Abbrechen')}</button><button class="btn primary" style="background:var(--danger);border-color:var(--danger)" data-act="doStorno" data-k="${id}">${t('Stornieren')}</button></div></div></div>`);
+}
+async function doStorno(id){
+  try{
+    await api('DELETE','/api/sales/'+encodeURIComponent(id));
+    ui.openSales.delete(id);closeModal();await refresh(['sales','events','products']);toast(t('Verkauf storniert'));
+  }catch(e){}
+}
+
+/* ================= Dialog ================= */
+function modal(html){
+  /* Wird derselbe Dialog neu gezeichnet (z. B. Extra angetippt), Scrollposition behalten */
+  const old=$('#modal .sheet'),label=old?.getAttribute('aria-label'),top=old?.scrollTop||0;
+  $('#modal').innerHTML=`<div class="overlay" data-bg="1">${html}</div>`;document.body.style.overflow='hidden';
+  const nw=$('#modal .sheet');if(old&&nw&&nw.getAttribute('aria-label')===label)nw.scrollTop=top;
+}
+function closeModal(){$('#modal').innerHTML='';document.body.style.overflow='';cfg=null;pf=null}
+function copyOffer(){const pre=$('#offerTxt');if(!pre)return;const txt=pre.textContent;const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast(t('Text markiert – jetzt kopieren'))};try{navigator.clipboard.writeText(txt).then(()=>toast(t('Kopiert')),sel)}catch(e){sel()}}
+
+/* ================= Ereignisse ================= */
+document.addEventListener('click',async e=>{
+  const bg=e.target.closest('[data-bg]');if(bg&&e.target===bg){closeModal();return}
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const k=el.dataset.k,act=el.dataset.act;
+  switch(act){
+    case 'lang':setLang(k);break;
+    case 'bkNow':{el.disabled=true;try{ui.bk=await api('POST','/api/backup');toast(t('Sicherung erstellt'))}catch(err){}render();break}
+    case 'bkDownload':backupDownload(el);break;
+    case 'ordersXlsx':ordersDownload(el);break;
+    case 'invPrint':{const f=$('#invFrame');if(f&&f.contentWindow){f.contentWindow.focus();f.contentWindow.print()}break}
+    case 'logoDel':try{await putSettings({logo:null});toast(t('Gespeichert'))}catch(err){}break;
+    case 'oKind':ui.oKind=k;render();break;
+    case 'cfgGrid':cfg.grid=!cfg.grid;drawConfig();break;
+    case 'toggleStock':ui.openStock.has(k)?ui.openStock.delete(k):ui.openStock.add(k);render();break;
+    case 'archive':try{await archiveSale(k,true);ui.openSales.delete(k);toast(t('Verkauf archiviert'))}catch(err){}break;
+    case 'unarchive':try{await archiveSale(k,false);toast(t('Verkauf aus dem Archiv geholt'))}catch(err){}break;
+    case 'archiveDone':{if(!el.dataset.sure){el.dataset.sure=1;el.textContent=t('Wirklich alle erledigten archivieren?');break}
+      el.disabled=true;const ids=D.sales.filter(s=>!s.archivedAt&&saleDone(s)).map(s=>s.id);let n=0;
+      for(const id of ids){try{await api('POST','/api/sales/'+encodeURIComponent(id)+'/archive',{archived:true});n++}catch(err){}}
+      await refresh(['sales','events']);toast(t('{n} Verkäufe archiviert',{n}));break}
+    case 'oShowCancelled':ui.oCancelled=!ui.oCancelled;render();break;
+    case 'lrole':ui.loginRole=k;ui.loginErr='';render();break;
+    case 'lseller':ui.loginSeller=k;ui.loginErr='';render();$('#lpw')?.focus();break;
+    case 'logout':logout();break;
+    case 'editSale':startEdit(k);break;
+    case 'cancelEdit':if(el.dataset.sure){endEdit();render();toast(t('Bearbeitung abgebrochen – nichts geändert'))}else{el.dataset.sure=1;el.textContent=t('Änderungen verwerfen?')}break;
+    case 'tab':view=k;if(k==='optionen')ui.bk=null;if(k==='bestellung')ui.orders=null;closeModal();render();window.scrollTo(0,0);break;
+    case 'cat':ui.cat=k;render();break;
+    case 'open':openConfig(k);break;
+    case 'close':closeModal();break;
+    case 'col':cfg.color=+k;drawConfig();break;
+    case 'opt':cfg.opts[+k]=+el.dataset.v;drawConfig();break;
+    case 'ex':{const i=+k;cfg.extras.has(i)?cfg.extras.delete(i):cfg.extras.add(i);drawConfig();break}
+    case 'cq':cfg.qty=Math.max(1,cfg.qty+ +el.dataset.d);drawConfig();break;
+    case 'addcart':addToCart();break;
+    case 'lqty':{const l=cart[+k];l.qty=Math.max(1,l.qty+ +el.dataset.d);saveCart();render();break}
+    case 'lrm':cart.splice(+k,1);saveCart();render();break;
+    case 'dtype':order.discType=k;saveCart();render();break;
+    case 'ptype':order.depType=k;saveCart();render();break;
+    case 'clearCart':if(el.dataset.sure){cart=[];order=EMPTY_ORDER();saveCart();render()}else{el.dataset.sure=1;el.textContent=t('Sicher?')}break;
+    case 'offer':{const es=editSale();const s={...buildSale(),date:es?es.date:new Date().toISOString(),sellerName:es?es.sellerName:ses.name};const ttl=es?t('Beleg-Vorschau'):t('Angebot');modal(`<div class="sheet one" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="panel"><div><button class="close" data-act="close" aria-label="${t('Schließen')}">×</button><h2>${ttl}</h2><p class="desc">${es?t('So sieht der Beleg nach dem Speichern aus.'):t('Kopieren und per Mail oder WhatsApp senden. Es wird nichts gespeichert.')}</p></div><pre class="offer" id="offerTxt">${esc(offerText(s,es?'AUFTRAG':'ANGEBOT'))}</pre><div class="foot"><span style="margin-right:auto"></span><button class="btn ghost" data-act="close">${t('Schließen')}</button><button class="btn primary" data-act="copy">${t('Text kopieren')}</button></div></div></div>`);break}
+    case 'copy':copyOffer();break;
+    case 'checkout':openCheckout();break;
+    case 'confirmSale':confirmSale(el);break;
+    case 'toCart':$('#cart')?.scrollIntoView({behavior:'smooth'});break;
+    case 'stk':{const p=byId(k),c=p?.colors[+el.dataset.i];if(!c)break;const sz=sizeOpt(p)?.values[+el.dataset.s]?.label;stockChange(k,+el.dataset.i,(sz?(c.sizes?.[sz]||0):(c.stock||0))+ +el.dataset.d,sz);break}
+    case 'newProd':openProdForm(null);break;
+    case 'editProd':openProdForm(k);break;
+    case 'delProd':confirmDelProd(k);break;
+    case 'doDelProd':try{await delProduct(k);closeModal();toast(t('Produkt gelöscht'))}catch(err){}break;
+    case 'pfAddColor':keepPf();pf.colors.push({name:'',hex:'#B8AA98',price:0,stock:0});drawProdForm();$('#pc_n'+(pf.colors.length-1))?.focus();break;
+    case 'pfFabrics':{keepPf();const have=new Set(pf.colors.map(c=>c.name.trim()));
+      pf.colors=[...pf.colors.filter(c=>c.name.trim()&&c.name.trim()!=='Standard'),...fabricColors().filter(c=>!have.has(c.name))];drawProdForm();break}
+    case 'pfStdColor':keepPf();pf.colors=[{name:'Standard',hex:'#C9C3B8',price:0,stock:0}];drawProdForm();break;
+    case 'pfAddSize':{keepPf();const m=($('#sz_new').value||'').match(/(\d{2,3})\s*[x×*]\s*(\d{3})/i);if(!m){toast(t('Bitte Maß wie 200 × 220 eingeben'));break}
+      const l=`${m[1]} × ${m[2]}`;if(!pf.sizes.some(s=>s.label===l))pf.sizes.push({label:l,on:true,price:'',sku:''});else pf.sizes.find(s=>s.label===l).on=true;
+      pf.sizes.sort((a,b)=>sizeSort(a.label,b.label));drawProdForm();break}
+    case 'pfDelColor':keepPf();pf.colors.splice(+k,1);drawProdForm();break;
+    case 'pfNoImg':keepPf();pf.img=null;drawProdForm();break;
+    case 'pickMonth':ui.month=(+ui.month===+k)?'all':+k;render();break;
+    case 'saleDetail':saleDetail(k);break;
+    case 'toggleSale':ui.openSales.has(k)?ui.openSales.delete(k):ui.openSales.add(k);render();break;
+    case 'sf':ui.sf=k;render();break;
+    case 'payModal':payModal(k);break;
+    case 'statusModal':statusModal(k);break;
+    case 'noteModal':noteModal(k);break;
+    case 'contactModal':contactModal(k);break;
+    case 'pickStatus':document.querySelectorAll('[data-act="pickStatus"]').forEach(b=>b.setAttribute('aria-pressed',b===el));break;
+    case 'saleStorno':saleStorno(k);break;
+    case 'doStorno':doStorno(k);break;
+    case 'pinSeller':openPin(k);break;
+    case 'delSeller':{if(el.dataset.sure){try{await api('DELETE','/api/sellers/'+encodeURIComponent(k));await refresh(['settings']);toast(t('Verkäufer entfernt'))}catch(err){}}else{el.dataset.sure=1;el.textContent=t('Wirklich entfernen?')}break}
+  }
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='q'){ui.q=el.value;render();return}
+  if(el.id==='lq'){ui.lq=el.value;render();return}
+  if(el.id==='sq'){ui.sq=el.value;render();return}
+  if(el.id==='oq'){ui.oq=el.value;render();return}
+  if(el.id==='pf_opts'){const sel=$('#pf_stockBy');if(sel){const cur=sel.value;sel.innerHTML=stockByOptions(optNames(el.value),cur)}return}
+  if(el.dataset.ln){cart[+el.dataset.ln].note=el.value.slice(0,300);saveCart();return}
+  if(el.dataset.ld){cart[+el.dataset.ld].disc=Math.min(100,Math.max(0,num(el.value)));saveCart();render();return}
+  const map={o_customer:'customer',o_discVal:'discVal',o_delivery:'delivery',o_depVal:'depVal'};
+  if(map[el.id]){order[map[el.id]]=map[el.id]==='customer'?el.value:num(el.value);saveCart();render()}
+});
+document.addEventListener('change',async e=>{
+  const el=e.target;
+  if(el.dataset.szon!=null){el.closest('.szrow').classList.toggle('on',el.checked);if(el.checked)$('#sz_p'+el.dataset.szon).focus()}
+  else if(el.id==='pf_img'&&el.files[0])readImg(el.files[0]);
+  else if(el.id==='inv_logo'&&el.files[0])readLogo(el.files[0]);
+  else if(el.dataset.price){const id=el.dataset.price,v=num(el.value);if(v<0)return;
+    try{await api('PUT','/api/products/'+encodeURIComponent(id)+'/price',{price:v});await refresh(['products']);toast(t('Grundpreis gespeichert: {p}',{p:eur(v)}))}catch(err){render()}}
+  else if(el.id==='o_payment'){order.payment=el.value;saveCart();render()}
+  else if(el.dataset.stk){stockChange(el.dataset.stk,+el.dataset.i,num(el.value),sizeOpt(byId(el.dataset.stk))?.values[+el.dataset.s]?.label)}
+  else if(el.id==='pf_stockBy'){keepPf();drawProdForm()}
+  else if(el.id==='f_year'){ui.year=+el.value;render()}
+  else if(el.id==='f_month'){ui.month=el.value==='all'?'all':+el.value;render()}
+  else if(el.id==='f_seller'){ui.seller=el.value;render()}
+  else if(el.id==='f_sst'){ui.sst=el.value;render()}
+  else if(el.id==='f_ssort'){ui.ssort=el.value;LS.set('mv2_ssort',el.value);render()}
+  else if(el.id==='opt_showLead'||el.id==='opt_showStock'){try{await putSettings({[el.id.slice(4)]:el.checked});toast(t('Gespeichert'))}catch(err){render()}}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='loginForm')doLogin();
+  else if(f.id==='pfForm')saveProdForm();
+  else if(f.id==='bkForm'){try{await api('PUT','/api/settings',{backupDir:$('#bk_dir').value.trim()});ui.bk=null;render();toast(t('Backup-Ordner gespeichert'))}catch(err){}}
+  else if(f.id==='invForm'){const o={};['invCompany','invPhones','invIban','invBic','invPayDays','invPayLabel','invTerms'].forEach(k=>o[k]=$('#inv_'+k).value);try{await putSettings(o);toast(t('Optionen gespeichert'))}catch(err){}}
+  else if(f.id==='optForm'){try{await putSettings({leadIn:$('#opt_leadIn').value.trim(),leadOut:$('#opt_leadOut').value.trim(),firm:$('#opt_firm').value.trim(),orderFirm:$('#opt_orderFirm').value.trim()});toast(t('Optionen gespeichert'))}catch(err){}}
+  else if(f.id==='addSellerForm'){const n=$('#ns_name').value.trim(),pin=$('#ns_pin').value.trim();if(!n||pin.length<4){toast(t('Name und mindestens 4-stellige PIN eingeben'));return}try{await api('POST','/api/sellers',{name:n,pin});await refresh(['settings']);toast(t('{n} angelegt',{n}))}catch(err){}}
+  else if(f.id==='pwForm'){const a=$('#pw_new').value,b=$('#pw_rep').value;if(a!==b){toast(t('Die Passwörter stimmen nicht überein'));return}const who=$('#pw_who').value;try{const r=await api('PUT','/api/passwords',{who,password:a});if(r.token){token=r.token;SS.set('mv2_token',token);live()}f.reset();toast(who==='admin'?t('Admin-Passwort geändert'):t('Lager-Passwort geändert'))}catch(err){}}
+  else if(f.id==='payForm'){const amt=Math.round(num($('#pay_amt').value)*100)/100;if(!amt){toast(t('Bitte einen Betrag eingeben'));return}const b=f.querySelector('button.primary');b.disabled=true;try{await addEvent({saleId:f.dataset.k,type:'pay',amount:amt,method:$('#pay_m').value,note:$('#pay_note').value.trim(),deposit:$('#pay_dep').checked});ui.openSales.add(f.dataset.k);closeModal();render();toast($('#pay_dep')?.checked?t('Anzahlung gespeichert'):t('Zahlung gespeichert'))}catch(err){b.disabled=false}}
+  else if(f.id==='statusForm'){const sel=f.querySelector('[data-act="pickStatus"][aria-pressed="true"]');if(!sel){toast(t('Bitte einen Status wählen'));return}try{await addEvent({saleId:f.dataset.k,type:'status',status:sel.dataset.k,note:$('#st_note').value.trim()});ui.openSales.add(f.dataset.k);closeModal();render();toast(t('Status gespeichert'))}catch(err){}}
+  else if(f.id==='contactForm'){const v=k=>$('#ct_'+k).value.trim();const b=f.querySelector('button.primary');if(!v('first')&&!v('last')){toast(t('Bitte Vor- oder Nachname eingeben'));return}b.disabled=true;
+    try{await api('PUT','/api/sales/'+encodeURIComponent(f.dataset.k)+'/contact',{first:v('first'),last:v('last'),street:v('street'),zip:v('zip'),city:v('city'),country:v('country'),phone:v('phone'),email:v('email')});ui.openSales.add(f.dataset.k);closeModal();await refresh(['sales','events']);toast(t('Kundendaten gespeichert'))}catch(err){b.disabled=false}}
+  else if(f.id==='noteForm'){const n=$('#nt_text').value.trim();if(!n)return;try{await addEvent({saleId:f.dataset.k,type:'note',note:n});ui.openSales.add(f.dataset.k);closeModal();render();toast(t('Notiz gespeichert'))}catch(err){}}
+  else if(f.id==='pinForm'){const pin=$('#pin_new').value.trim();if(pin.length<4){toast(t('Mindestens 4 Ziffern'));return}const s=(S().sellers||[]).find(x=>x.id===f.dataset.k);if(s){try{await api('PUT','/api/sellers/'+encodeURIComponent(s.id)+'/pin',{pin});closeModal();toast(t('PIN für {n} geändert',{n:s.name}))}catch(err){}}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+render();
+initData();
+</script>
+
+</body>
+</html>
